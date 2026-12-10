@@ -75,10 +75,10 @@
   position: relative;
   min-width: 0;
   min-height: 148px;
-  border: 1px solid rgba(85, 147, 196, .68);
-  border-radius: 5px;
-  background: linear-gradient(145deg, #242c28, #111817 48%, #272a1d);
-  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .34);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 .member-inventory-slot[data-locked="true"] { filter: saturate(.4); opacity: .62; }
 .member-inventory-slot[data-locked="true"]::after { content: "未開放"; position: absolute; inset: auto 0 4px; color: #9eacb6; text-align: center; font-size: .68rem; }
@@ -91,8 +91,8 @@
   justify-content: space-between;
   gap: 3px;
   border: 0;
-  border-radius: 4px;
-  padding: 4px;
+  border-radius: 0;
+  padding: 0 0 4px;
   color: #fff;
   background: transparent;
   cursor: pointer;

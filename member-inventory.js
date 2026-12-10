@@ -1,3 +1,5 @@
+const fetch = (...args) => window.speFetch ? window.speFetch(...args) : window.fetch(...args)
+
 const root = document.querySelector("#member-inventory")
 
 if (root) {

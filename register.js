@@ -1,5 +1,7 @@
 "use strict"
 
+const registerFetch = (...args) => window.speFetch ? window.speFetch(...args) : window.fetch(...args)
+
 const form = document.querySelector("#register-form")
 const password = document.querySelector("#password")
 const confirmation = document.querySelector("#confirmation")
@@ -51,13 +53,12 @@ form.addEventListener("submit", async (event) => {
   form.setAttribute("aria-busy", "true")
   announce("正在建立帳號…", "info")
   try {
-    const response = await fetch(registrationUrl, {
+    const response = await registerFetch(registrationUrl, {
       method: "POST",
       body: new URLSearchParams(new FormData(form)),
       credentials: "same-origin",
       redirect: "error",
-      signal: AbortSignal.timeout(10000),
-    })
+    }, 10000)
     const result = (await response.text()).trim()
     if (response.ok && result === "registered") {
       form.reset()

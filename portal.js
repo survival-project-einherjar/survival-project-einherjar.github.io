@@ -1,5 +1,7 @@
 "use strict"
 
+const portalFetch = (...args) => window.speFetch ? window.speFetch(...args) : window.fetch(...args)
+
 const views = new Map([...document.querySelectorAll("[data-panel]")].map(view => [view.dataset.panel, view]))
 const navigationLinks = document.querySelectorAll(".launcher-tabs [data-view], .portal-sidebar [data-view]")
 const pagesOrigin = "https://survival-project-einherjar.github.io"
@@ -612,7 +614,7 @@ function setChannelStatus(services = {}, players = {}) {
 
 async function refreshDashboard() {
   try {
-    const response = await fetch("./dashboard", { cache: "no-store", mode: "same-origin", signal: AbortSignal.timeout(3000) })
+    const response = await portalFetch("./dashboard", { cache: "no-store", mode: "same-origin" }, 3000)
     if (!response.ok) throw new Error("dashboard response")
     const { services, players, ranking } = await response.json()
     setChannelStatus(services, players)
@@ -860,7 +862,7 @@ function connectPlayerPortal() {
       notice.textContent = "正在確認公會名稱…"
       notice.removeAttribute("data-error")
       try {
-        const response = await fetch("./api", {
+        const response = await portalFetch("./api", {
           method: "POST", mode: "same-origin", redirect: "error", cache: "no-store",
           credentials: "same-origin", signal: request.signal,
           headers: { "Content-Type": "application/json" },
@@ -949,12 +951,12 @@ function connectPlayerPortal() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action, ...args }),
       })
-      let response = await fetch("./api", options)
+      let response = await portalFetch("./api", options)
       let state = await response.json()
       if (!action && response.ok && state.user) {
         render(state)
         rendered = true
-        response = await fetch("./api", { ...options, method: "POST", headers: { "Content-Type": "application/json" },
+        response = await portalFetch("./api", { ...options, method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action: "refresh" }) })
         state = await response.json()
       }

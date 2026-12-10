@@ -1,3 +1,5 @@
+const fetch = (...args) => window.speFetch ? window.speFetch(...args) : window.fetch(...args)
+
 const panel = document.querySelector("#member-equipment")
 const slotNames = { magic: "魔法", weapon: "武器", armor: "防具", pet: "寵物" }
 const spSlots = ["magic", "weapon", "armor"]

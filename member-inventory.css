@@ -59,10 +59,10 @@
 }
 .member-inventory-tab[aria-selected="true"] { color: #06203a; background: #a7dfff; border-color: #d5f3ff; }
 .member-inventory-tab:disabled { color: #7191a8; background: #071c31; cursor: not-allowed; }
-.member-inventory-layout { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 14px; padding: 16px; }
+.member-inventory-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 16px; }
 .member-inventory-grid {
   display: grid;
-  grid-template-columns: repeat(6, minmax(62px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
   gap: 8px;
   min-height: 390px;
   padding: 10px;
@@ -132,7 +132,7 @@
 .member-inventory-card-level { color: #ffe37b; font-size: .68rem; font-variant-numeric: tabular-nums; }
 .member-inventory-card-level[data-gold="true"] { color: #ffcf58; text-shadow: 0 1px 0 #1e1600; }
 .member-inventory-card[data-equipped="true"]::before { content: "已裝備"; position: absolute; top: 3px; right: 3px; z-index: 1; border-radius: 3px; padding: 1px 3px; color: #06213a; background: #8ff0c0; font-size: .61rem; font-weight: 700; }
-.member-inventory-detail { min-height: 390px; border: 1px solid #5d9bd3; border-radius: 7px; padding: 14px; color: #d7edff; background: linear-gradient(160deg, rgba(7, 53, 93, .95), rgba(3, 18, 34, .96)); }
+.member-inventory-detail { width: 100%; min-height: 0; border: 1px solid #5d9bd3; border-radius: 7px; padding: 14px; color: #d7edff; background: linear-gradient(160deg, rgba(7, 53, 93, .95), rgba(3, 18, 34, .96)); box-sizing: border-box; }
 .member-inventory-detail h3 { margin: 0 0 10px; color: #ffe36a; font-size: 1.05rem; }
 .member-inventory-detail h4 { margin: 14px 0 5px; color: #91d9ff; font-size: .84rem; }
 .member-inventory-detail dl { display: grid; grid-template-columns: 1fr auto; gap: 5px 8px; margin: 0; font-size: .82rem; }

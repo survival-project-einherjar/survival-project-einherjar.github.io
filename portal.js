@@ -5,7 +5,7 @@ const portalFetch = (...args) => window.speFetch ? window.speFetch(...args) : wi
 const views = new Map([...document.querySelectorAll("[data-panel]")].map(view => [view.dataset.panel, view]))
 const navigationLinks = document.querySelectorAll(".launcher-tabs [data-view], .portal-sidebar [data-view]")
 const pagesOrigin = "https://survival-project-einherjar.github.io"
-const portalUrl = new URL("https://5090x.tailc3f34e.ts.net/register/portal/")
+const portalUrl = new URL("https://spe.tailc3f34e.ts.net/register/portal/")
 const pagesHome = location.origin === pagesOrigin && ["/", "/index.html"].includes(location.pathname)
 window.speLocalPortal = location.origin.startsWith("http://127.0.0.1:") && location.pathname.startsWith("/portal/")
 const publicMemberPortal = location.origin === portalUrl.origin && location.pathname.startsWith(portalUrl.pathname)

@@ -1,5 +1,5 @@
 @echo off
-setlocal
+setlocal DisableDelayedExpansion
 set "SPE_BAT=%~f0"
 set "SPE_BAT_DIR=%~dp0"
 powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$t=[IO.File]::ReadAllText($env:SPE_BAT,[Text.Encoding]::UTF8); $p=[regex]::Split($t,'(?m)^:::PSBEGIN:::\r?$'); if($p.Count -lt 2){ Write-Host 'Tool file damaged.'; exit 1 }; Invoke-Expression $p[1]"

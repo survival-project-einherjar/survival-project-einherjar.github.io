@@ -1,1 +1,2 @@
 /updates/SPE-Display-Mode.bat -text whitespace=cr-at-eol
+/updates/SPE-Update-Connection.bat -text whitespace=cr-at-eol

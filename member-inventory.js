@@ -20,7 +20,7 @@ if (root) {
     attack_speed: "攻擊速度", weapon_speed: "武器速度", defense_time: "防禦時間",
     evasion_time: "閃避時間", mp_consumption: "MP 消耗", bp_consumption: "BP 消耗",
     max_speed: "最大速度", acceleration: "加速度", hp_recovery: "HP 恢復",
-    mp_recovery: "MP 恢復", bp_recovery: "BP 恢復"
+    mp_recovery: "MP 恢復", bp_recovery: "BP 恢復", vibration_rate: "震動率"
   }
 
   function text(tag, value, className) {

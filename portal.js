@@ -42,7 +42,18 @@ const portalNews = {
         "例如 8 人打火龍，5 人有造成傷害、3 人沒打到。以上面的 225,000 彩金計算，5 人按傷害比例分 202,500，其餘 3 人每人分到 7,500。",
         "客戶端更新｜請關閉遊戲和啟動器，再開啟 SPE.exe 自動更新。確認啟動器右下角顯示 0.1.8，即可進入遊戲。",
         "公會加成｜只要還有另一位會友在線，經驗與彩金就各增加 20%。不同頻道也算，多位會友在線不會重複加成。",
-        "交流房精靈卡｜一般單人每小時上限 180 張，多人時 6 人房 200 張、8 人房 220 張。花豬單人 350 張、多人 400 張。換房、切換頻道共用配額，綁定與可交易張數可在遊戲生態頁查看。"
+        {
+          type: "field-quota",
+          title: "交流房精靈卡｜每小時領取上限",
+          intro: "為了減少單人開房後上鎖的情況，鼓勵大家一起交流，房內有 2 人就適用多人上限。",
+          columns: ["房內實際人數", "一般玩家", "持有花豬"],
+          rows: [
+            ["單人（1 人）", "所有房型皆為 180 張", "350 張"],
+            ["多人（2～8 人）", "6 人房 200 張、8 人房 220 張", "400 張"],
+          ],
+          example: "以一般玩家為例，8 人房只有自己時，上限為 180 張。第 2 人加入後，上限就提高到 220 張，不用等到滿房。",
+          note: "同一小時內，換房或切換頻道都會共用配額。可至「遊戲生態」查看綁定與可交易張數。",
+        }
       ],
     },
     {
@@ -601,7 +612,32 @@ const portalNews = {
   ],
 }
 
+function makeFieldQuota(item) {
+  const section = makeNode("section")
+  section.className = "news-field-quota"
+  const intro = makeNode("p")
+  intro.append(makeNode("strong", item.intro))
+  const table = makeNode("table")
+  table.setAttribute("aria-label", item.title)
+  const head = table.createTHead().insertRow()
+  for (const label of item.columns) {
+    const th = makeNode("th", label)
+    th.scope = "col"
+    head.append(th)
+  }
+  const body = table.createTBody()
+  for (const [label, normal, pet] of item.rows) {
+    const row = body.insertRow()
+    const th = makeNode("th", label)
+    th.scope = "row"
+    row.append(th, makeNode("td", normal), makeNode("td", pet))
+  }
+  section.append(makeNode("h2", item.title), intro, table, makeNode("p", item.example), makeNode("p", item.note))
+  return section
+}
+
 function makeNewsBlock(item) {
+  if (item.type === "field-quota") return makeFieldQuota(item)
   if (typeof item === "string") return makeNode("p", item)
   const figure = makeNode("figure")
   figure.className = "portal-figure"

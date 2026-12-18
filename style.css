@@ -196,6 +196,26 @@ h1 { margin: 0; color: #ffdc55; font-size: clamp(2rem, 5vw, 3rem); letter-spacin
 }
 .portal-notice h2 { margin: 0; font-size: 1.15rem; }
 .portal-notice p { margin: 8px 0; }
+.news-field-quota { margin: 1.25rem 0; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+.news-field-quota strong, .news-field-quota tbody th { color: #DF9C99; }
+.news-field-quota table {
+  width: 100%;
+  margin: 1rem 0;
+  border-spacing: 0;
+  border-radius: 7px;
+  background: #102d47;
+  text-align: left;
+  line-height: 1.6;
+}
+.news-field-quota :is(th, td) { padding: .7rem .9rem; text-align: left; }
+.news-field-quota thead, .news-field-quota p:last-child { color: #aec7dd; font-size: .92em; }
+.news-field-quota tbody :is(th, td) { border-top: 1px solid #2a506d; }
+.news-field-quota p:not(:last-child) { color: #ebf7ff; }
+@media (max-width: 600px) {
+  .news-field-quota table { font-size: .9rem; }
+  .news-field-quota :is(th, td) { padding: .5rem .35rem; }
+  .news-field-quota th:last-child { width: 25%; }
+}
 .download-buttons {
   --download-button-height: clamp(7rem, 14vw, 9rem);
   display: grid;

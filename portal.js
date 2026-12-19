@@ -559,6 +559,16 @@ const portalNews = {
   ],
   updates: [
     {
+      slug: "spe-0-1-8-r1", date: "2026-12-19", title: "0.1.8-r1｜自動更新連線設定與 05 關精靈卡調整",
+      summary: "啟動器會一併更新原版官方連線設定。地牢、森林、火焰的 05 關將保留約四成精靈卡給關底王。",
+      body: [
+        "遊戲尚未對外開放。已安裝 0.1.8 的玩家，請關閉遊戲與啟動器後再開啟 SPE.exe，確認右下角顯示 0.1.8-r1。已更新的官方設定及自訂設定會保留。",
+        "地牢、森林、火焰的 05 關，新手、英雄與史詩難度都適用。精靈卡依進度逐步解鎖，進度達 50%、85%、100% 時，累計可領比例分別為 20%、50%、60%。",
+        "擊倒關底王後才能解鎖其餘精靈卡。以整局 65 張為例，進度滿時可領 39 張，關底王保留 26 張。先擊倒王也不會提前領到未完成進度的部分。",
+        "個人擊殺資格、花豬加倍、經驗與彩金規則維持不變。開服時間另行公告。"
+      ],
+    },
+    {
       slug: "spe-0-1-8", date: "2026-12-18", title: "0.1.8｜05 關獎勵調整，關底王佔 90%",
       summary: "地牢、森林、火焰的 05 關，前段小怪佔 4%、後段小怪佔 6%，剩下 90% 集中在關底王。",
       body: [
@@ -1176,7 +1186,7 @@ function makeNewsBlock(item) {
   return figure
 }
 
-const bossUpdate = portalNews.updates.find(entry => entry.slug === "spe-0-1-8")
+const bossUpdate = portalNews.updates.find(entry => entry.slug === "spe-0-1-8-r1")
 if (bossUpdate) portalNews.announcements.unshift(bossUpdate)
 
 function makeNode(tag, text) {

@@ -1619,40 +1619,4 @@ async function loadRankings() {
   }
 }
 
-// 只在從外部開啟首頁時轉往受限官網。下載、更新及站內換頁留在 Pages。
-async function openCloudHome() {
-  if (location.origin !== "https://survival-project-einherjar.github.io" ||
-      !["/", "/index.html"].includes(location.pathname) ||
-      !["", "#home"].includes(location.hash) || new URLSearchParams(location.search).get("stay") === "1" ||
-      window !== window.top) return false
-
-  const entry = location.href
-  const controller = new AbortController()
-  const cancel = () => controller.abort()
-  const timer = setTimeout(cancel, 2500)
-  window.addEventListener("hashchange", cancel)
-  window.addEventListener("pagehide", cancel)
-  try {
-    // 網站與遊戲獨立運作，即使三項遊戲狀態都是離線，官網仍可使用。
-    const response = await fetch(new URL("/register/status.json", playerOrigin), {
-      signal: controller.signal, mode: "cors", credentials: "omit", redirect: "error",
-      referrerPolicy: "no-referrer", cache: "no-store"
-    })
-    if (response.status !== 200 || !response.headers.get("content-type")?.includes("application/json")) return false
-    const { services } = await response.json()
-    if (!["login", "classic", "einherjar"].every(key => typeof services?.[key] === "boolean") ||
-        controller.signal.aborted || location.href !== entry) return false
-    location.replace(new URL("/register/portal/#home", playerOrigin).href)
-    return true
-  } catch {
-    return false
-  } finally {
-    clearTimeout(timer)
-    window.removeEventListener("hashchange", cancel)
-    window.removeEventListener("pagehide", cancel)
-  }
-}
-
-openCloudHome().then(leaving => {
-  if (!leaving) loadRankings()
-})
+loadRankings()

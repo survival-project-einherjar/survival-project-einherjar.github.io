@@ -721,10 +721,10 @@ const portalNews = {
       slug: "spe-0-1-8-r1", date: "2026-12-19", title: "0.1.8-r1｜自動更新連線設定與 05 關精靈卡調整",
       summary: "啟動器會一併更新原版官方連線設定。地牢、森林、火焰的 05 關將保留約四成精靈卡給關底王。",
       body: [
-        "遊戲尚未對外開放。已安裝 0.1.8 的玩家，請關閉遊戲與啟動器後再開啟 SPE.exe，確認右下角顯示 0.1.8-r1。已更新的官方設定及自訂設定會保留。",
+        "已安裝 0.1.8 的玩家，請關閉遊戲與啟動器後再開啟 SPE.exe，確認右下角顯示 0.1.8-r1。已更新的官方設定及自訂設定會保留。",
         "地牢、森林、火焰的 05 關，新手、英雄與史詩難度都適用。精靈卡依進度逐步解鎖，進度達 50%、85%、100% 時，累計可領比例分別為 20%、50%、60%。",
         "擊倒關底王後才能解鎖其餘精靈卡。以整局 65 張為例，進度滿時可領 39 張，關底王保留 26 張。先擊倒王也不會提前領到未完成進度的部分。",
-        "個人擊殺資格、花豬加倍、經驗與彩金規則維持不變。開服時間另行公告。"
+        "個人擊殺資格、花豬加倍、經驗與彩金規則維持不變。"
       ],
     },
     {
@@ -1466,7 +1466,6 @@ window.addEventListener("hashchange", () => showView(true))
 showView()
 configurePlayerLinks()
 connectShopCashEstimate()
-configureGameStatus()
 
 function connectShopCashEstimate() {
   const choices = document.querySelectorAll("#shop-cash-estimate button[data-credit]")
@@ -1619,4 +1618,42 @@ async function loadRankings() {
   }
 }
 
-loadRankings()
+// 只在從外部開啟首頁時轉往雲端官網。下載、更新及站內換頁留在 Pages。
+async function openCloudHome() {
+  if (location.origin !== "https://survival-project-einherjar.github.io" ||
+      !["/", "/index.html"].includes(location.pathname) ||
+      !["", "#home"].includes(location.hash) || new URLSearchParams(location.search).get("stay") === "1" ||
+      window !== window.top) return false
+
+  const entry = location.href
+  const controller = new AbortController()
+  const cancel = () => controller.abort()
+  const timer = setTimeout(cancel, 2500)
+  window.addEventListener("hashchange", cancel)
+  window.addEventListener("pagehide", cancel)
+  try {
+    // 網站與遊戲獨立運作，即使三項遊戲狀態都是離線，官網仍可使用。
+    const response = await fetch(new URL("/register/status.json", playerOrigin), {
+      signal: controller.signal, mode: "cors", credentials: "omit", redirect: "error",
+      referrerPolicy: "no-referrer", cache: "no-store"
+    })
+    if (response.status !== 200 || !response.headers.get("content-type")?.includes("application/json")) return false
+    const { services } = await response.json()
+    if (!["login", "classic", "einherjar"].every(key => typeof services?.[key] === "boolean") ||
+        controller.signal.aborted || location.href !== entry) return false
+    location.replace(new URL("/register/portal/#home", playerOrigin).href)
+    return true
+  } catch {
+    return false
+  } finally {
+    clearTimeout(timer)
+    window.removeEventListener("hashchange", cancel)
+    window.removeEventListener("pagehide", cancel)
+  }
+}
+
+openCloudHome().then(leaving => {
+  if (leaving) return
+  configureGameStatus()
+  loadRankings()
+})

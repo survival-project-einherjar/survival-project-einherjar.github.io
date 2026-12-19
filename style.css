@@ -436,7 +436,10 @@ input {
   color: #ffebad;
   font-size: .95rem;
 }
-.server-status-title-art { width: min(100%, 184px); height: auto; }
+.server-status-title-art, .server-status-overview { width: min(100%, 161px); height: auto; }
+.server-status-title-art { border-radius: 4px; }
+.server-status-overview:not([hidden]) { display: block; margin: 3px auto 0; }
+.server-status-overview[data-online="false"] { filter: grayscale(1); }
 .server-status .launcher-band[data-art] span {
   position: absolute;
   width: 1px;
@@ -449,7 +452,7 @@ input {
 .server-list li {
   --server-light: #afc6df;
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr);
+  grid-template-columns: 24px minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
   min-height: 51px;
@@ -472,10 +475,10 @@ input {
 .server-list [data-status="online"] .server-light::before { background: var(--server-light); }
 .server-list [data-status="offline"] .server-light::before { height: 2px; border: none; background: var(--server-light); }
 .server-light canvas { position: absolute; inset: 0; }
-.server-label { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; }
+.server-label { display: grid; gap: 2px; }
 .server-label strong { color: #eff8ff; font-size: .95rem; }
 [data-server-state] { color: var(--server-light); font-size: .75rem; font-weight: 700; }
-.server-note { margin: 0 10px 10px; color: var(--muted); font-size: .78rem; line-height: 1.5; }
+.server-count { color: #edf6ff; font-size: .88rem; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .server-status > a { display: block; margin: 0 11px 10px; }
 
 .member-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
@@ -573,9 +576,8 @@ a.register-button { text-decoration: none; }
 @media (max-width: 640px) {
   .portal-content { grid-row: 1; padding: 16px; }
   .launcher-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .launcher-tabs a { padding-inline: 2px; justify-content: center; gap: 3px; }
   .launcher-tabs .mobile-register { display: inline-flex; }
-  .home-list a { display: grid; gap: 4px; }
+
   .download-buttons { grid-template-rows: 5rem auto; }
   .download-button { min-height: 4rem; }
   .portal-notice { padding: 12px; }
@@ -583,36 +585,52 @@ a.register-button { text-decoration: none; }
 
 .download-buttons > div:last-child { min-height: 3.5rem; }
 
-.website-status {
-  margin: 8px var(--spe-gutter, 14px);
-  padding: 12px 16px;
-  border: 1px solid #397baf;
-  border-radius: 6px;
-  background: #08233d;
-  line-height: 1.6;
+#spe-readonly {
+  position: relative;
+  z-index: 30;
+  padding: 10px 16px;
+  background: #183446;
+  color: #fff5cd;
+  font: 600 15px/1.5 sans-serif;
+  text-align: center;
 }
-.website-status strong { color: #a8dcff; margin-right: 1em; }
-.website-status span { display: inline-block; color: #ffdf85; }
-.website-status p { margin: 4px 0 0; color: #bcd6ed; font-size: .875rem; }
 .member-guide { margin: 1rem 0; }
 .member-guide div { padding: 8px 0; border-top: 1px solid var(--border); }
 .member-guide dt { font-weight: bold; }
 .member-guide dd { margin: 4px 0 0; color: #bcd6ed; line-height: 1.6; }
 .member-help { margin-top: 18px; }
 .portal-view .register-button { padding: 8px; text-align: center; }
-@media (max-width: 640px) {
-  .website-status strong { display: block; margin: 0; }
-  .website-status { padding: 10px 12px; font-size: .9rem; }
-}
 
-@media (max-width: 640px) {
-  .portal-layout:has([data-panel="home"]:not([hidden])) .portal-sidebar { display: contents; }
-  .portal-layout:has([data-panel="home"]:not([hidden])) .server-status { grid-row: 1; }
-  .portal-layout:has([data-panel="home"]:not([hidden])) .portal-content { grid-row: 2; }
-  .server-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .server-list li { display: block; padding: 8px 0; }
-  .server-list li + li { border: 0; border-left: 1px solid #244a70; }
-  .server-list .server-light { display: none; }
-  .server-label { display: grid; justify-content: center; text-align: center; }
-  .server-note { text-align: center; }
+.spe-portal {
+  --spe-gold: #ffd06a;
+  --spe-button: linear-gradient(#173b5a, #102b46);
+  --spe-button-edge: #365d7e;
+  --spe-button-ink: #f0f7ff;
 }
+.spe-portal :is(
+  .launcher-tabs a, .sidebar-links a, .ecology-tabs button, .register-button,
+  .registration-check button, .show-password, .download-button, .cash-button, .cash-plan,
+  .member-gear-button, .member-upgrade-toggle, .member-inventory-tab, .member-inventory-refresh,
+  [id="coin-challenges"] button
+) {
+  background: var(--spe-button);
+  color: var(--spe-button-ink);
+  border: 1px solid var(--spe-button-edge);
+  border-radius: 8px;
+  box-shadow: none;
+  text-shadow: none;
+  font-weight: 700;
+  transition: filter .14s ease, border-color .14s ease;
+}
+.spe-portal :is(
+  .launcher-tabs a[aria-current="page"], .ecology-tabs button[aria-selected="true"],
+  .member-inventory-tab[aria-selected="true"], .register-button:not(#logout,.guild-remove),
+  .download-buttons .download-button:first-child:not(.download-tool), .cash-button-primary, .member-gear-primary
+) {
+  background: var(--spe-gold);
+  color: #251b0c;
+  border-color: var(--spe-gold);
+}
+.spe-portal .launcher-header { position: relative; }
+.spe-portal .portal-layout { position: relative; z-index: 2; }
+.eco-coin img { width: 22px; height: 22px; margin-inline: 3px; vertical-align: middle; }

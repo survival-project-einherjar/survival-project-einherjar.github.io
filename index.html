@@ -8,11 +8,12 @@
   <link rel="icon" href="assets/favicon.ico?v=ember02-70-20261214" type="image/x-icon">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://103.122.190.112/register/status.json https://103.122.190.112/register/rankings.json; form-action 'none'; base-uri 'none'; object-src 'none'">
-  <link rel="stylesheet" href="style.css?v=018-web-1219-4">
-  <link rel="stylesheet" href="spe-home-cinematic.css?v=018-web-1219-4">
-  <script src="portal.js?v=018-web-1219-4" defer></script>
+  <link rel="stylesheet" href="style.css?v=018-web-1219-5">
+  <link rel="stylesheet" href="spe-home-cinematic.css?v=018-web-1219-5">
+  <script src="portal.js?v=018-web-1219-5" defer></script>
 </head>
 <body class="spe-portal">
+  <aside id="spe-readonly" role="status" hidden>唯讀預覽　可登入查閱角色、裝備、背包與公會。遊戲維護中，暫停註冊、變更、領取和付款。</aside>
   <div class="launcher">
     <header class="launcher-header">
       <a class="spe-home-brand" href="#home">
@@ -44,11 +45,7 @@
       <a href="#shop" data-view="shop">商城</a>
       <a id="download-tab" href="#download" data-view="download">下載</a>
     </nav>
-    <section class="website-status" aria-label="服務狀態" hidden>
-      <strong data-web-label>會員查詢僅限指定網路</strong>
-      <span>遊戲尚未對外開放，結算、儲值與付款暫停。</span>
-      <p data-restricted>目前僅供查詢，暫停註冊與資料變更。若新分頁顯示 503，請等待開放公告。</p>
-    </section>
+
     <div class="portal-layout">
       <aside class="portal-sidebar" aria-label="玩家入口">
         <section class="login-panel" id="login-panel" aria-labelledby="login-title">
@@ -72,24 +69,23 @@
           <a class="spe-home-extra" href="#shop">商城</a>
         </nav>
         <section id="server-status" class="server-status" aria-labelledby="server-status-title">
-          <h2 id="server-status-title" class="launcher-band" data-art>
+          <h2 id="server-status-title" class="launcher-band">
             <span>伺服器狀態</span>
+            <canvas class="server-status-title-art" width="161" height="24" aria-hidden="true" hidden></canvas>
           </h2>
+          <canvas class="server-status-overview" width="161" height="40" aria-hidden="true" hidden></canvas>
           <ul class="server-list" aria-live="polite" aria-atomic="true">
-            <li data-server="login" data-status="unknown">
-              <span class="server-light" aria-hidden="true"></span>
-              <span class="server-label"><strong>遊戲登入</strong><span data-server-state>無法取得</span></span>
-            </li>
             <li data-server="classic" data-status="unknown">
-              <span class="server-light" aria-hidden="true"></span>
-              <span class="server-label"><strong>拉格納</strong><span data-server-state>無法取得</span></span>
+              <span class="server-light" aria-hidden="true"><canvas width="24" height="24" hidden></canvas></span>
+              <span class="server-label"><strong>拉格納</strong><span data-server-state>查詢中</span></span>
+              <span class="server-count" data-server-count>—</span>
             </li>
             <li data-server="einherjar" data-status="unknown">
-              <span class="server-light" aria-hidden="true"></span>
-              <span class="server-label"><strong>比約恩</strong><span data-server-state>無法取得</span></span>
+              <span class="server-light" aria-hidden="true"><canvas width="24" height="24" hidden></canvas></span>
+              <span class="server-label"><strong>比約恩</strong><span data-server-state>查詢中</span></span>
+              <span class="server-count" data-server-count>—</span>
             </li>
           </ul>
-          <p class="server-note">服務狀態不代表已開放遊戲。</p>
         </section>
       </aside>
       <main id="portal-content" class="portal-content">
@@ -101,7 +97,7 @@
           </section>
           <section class="portal-notice home-section" aria-labelledby="home-updates-title">
             <header><h2 id="home-updates-title">更新</h2><a class="content-link" href="#updates">全部更新</a></header>
-            <ul class="home-list" data-news-list="updates" data-limit="5"></ul>
+            <ul class="home-list" data-news-list="updates"></ul>
           </section>
           <section class="portal-notice home-section" aria-labelledby="home-ranking-title">
             <header><h2 id="home-ranking-title">公會排名</h2><a class="content-link" href="#rankings">本週排名</a></header>
@@ -157,6 +153,7 @@
         </section>
         <section class="portal-view" data-panel="member" aria-labelledby="member-title" hidden>
           <h1 id="member-title" tabindex="-1">會員中心</h1>
+          <p class="maintenance" data-restricted hidden>目前僅限指定網路登入查詢。若新分頁顯示 503，請等待開放公告。</p>
           <article class="portal-notice">
             <h2>帳號概覽</h2>
             <p>請在 HTTPS 玩家入口登入。角色資訊、背包與裝備都在會員中心。</p>

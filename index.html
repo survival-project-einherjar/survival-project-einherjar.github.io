@@ -8,12 +8,12 @@
   <link rel="icon" href="assets/favicon.ico?v=ember02-70-20261214" type="image/x-icon">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://103.122.190.112/register/status.json https://103.122.190.112/register/rankings.json; form-action 'none'; base-uri 'none'; object-src 'none'">
-  <link rel="stylesheet" href="style.css?v=018-web-1219-5">
+  <link rel="stylesheet" href="style.css?v=018-pages-1219-6">
   <link rel="stylesheet" href="spe-home-cinematic.css?v=018-web-1219-5">
-  <script src="portal.js?v=018-r1-1219" defer></script>
+  <script src="portal.js?v=018-pages-1219-6" defer></script>
 </head>
 <body class="spe-portal">
-  <aside id="spe-readonly" role="status" hidden>唯讀預覽　可登入查閱角色、裝備、背包與公會。遊戲維護中，暫停註冊、變更、領取和付款。</aside>
+  <aside id="spe-readonly" role="status" hidden>遊戲維護中　公告、下載與遊戲介紹正常開放。會員查詢限指定網路，註冊、變更、領取與付款暫停。</aside>
   <div class="launcher">
     <header class="launcher-header">
       <a class="spe-home-brand" href="#home">
@@ -49,10 +49,10 @@
     <div class="portal-layout">
       <aside class="portal-sidebar" aria-label="玩家入口">
         <section class="login-panel" id="login-panel" aria-labelledby="login-title">
-          <h2 id="login-title" class="launcher-band">玩家入口</h2>
+          <h2 id="login-title" class="launcher-band"><span id="login-title-text">帳號登入</span></h2>
           <div class="login-fields">
             <p class="login-status" data-maintenance>玩家入口維護中，暫停登入與註冊。</p>
-            <a class="register-button" data-player="member" hidden>登入會員中心</a>
+            <a class="register-button" data-player="member" hidden>會員登入</a>
             <div class="login-links">
               <a href="#register" data-view="register">建立帳號</a>
               <a href="#forgot" data-view="forgot">忘記密碼</a>
@@ -146,17 +146,24 @@
         <section class="portal-view" data-panel="guild" aria-labelledby="guild-title" hidden>
           <h1 id="guild-title" tabindex="-1">公會</h1>
           <article class="portal-notice">
-            <p>登入後可查詢公會資料。</p>
+            <p>登入會員後即可查詢公會資料。</p>
+            <p class="maintenance" data-restricted hidden>目前僅限指定網路登入。請在新開啟的安全登入頁輸入帳號與密碼。</p>
             <p data-maintenance>維護期間暫停公會服務。</p>
-            <a class="register-button" data-player="guild" hidden>前往公會</a>
+            <a class="register-button" data-player="guild" hidden>登入後查詢公會</a>
           </article>
         </section>
         <section class="portal-view" data-panel="member" aria-labelledby="member-title" hidden>
-          <h1 id="member-title" tabindex="-1">會員中心</h1>
-          <p class="maintenance" data-restricted hidden>目前僅限指定網路登入查詢。若新分頁顯示 503，請等待開放公告。</p>
+          <div class="member-heading-row">
+            <h1 id="member-title" tabindex="-1">會員</h1>
+            <div class="member-upgrade" data-signed-in="false">
+              <button class="member-upgrade-toggle" type="button" disabled>帳務資訊</button>
+              <button class="member-upgrade-toggle" type="button" disabled>SP 裝備升級</button>
+            </div>
+          </div>
+          <p class="maintenance" data-restricted hidden>目前僅限指定網路登入。請在新開啟的安全登入頁輸入帳號與密碼。</p>
           <article class="portal-notice">
             <h2>帳號概覽</h2>
-            <p>請在 HTTPS 玩家入口登入。角色資訊、背包與裝備都在會員中心。</p>
+            <p>請用遊戲帳號登入，即可查看角色、背包、裝備與公會。</p>
             <a class="register-button" data-player="member" hidden>登入並查看角色、背包與裝備</a>
             <dl class="member-guide" data-web-only hidden>
               <div><dt>角色資訊</dt><dd>查看遊戲 ID、公會與持有的彩金。</dd></div>
@@ -173,6 +180,7 @@
         </section>
         <section class="portal-view" data-panel="ecology" aria-labelledby="ecology-title" hidden>
           <h1 id="ecology-title" tabindex="-1">生態</h1>
+          <div id="ecology-version">適用版本　SPE 0.1.8-r1</div>
           <article class="portal-notice" aria-labelledby="spe-original-title">
             <h2 id="spe-original-title">SPE 獨創功能</h2>
             <p>以下是 SPE 自行開發、原版遊戲沒有的功能。</p>
@@ -232,7 +240,7 @@
             </div>
           </article>
           <article class="portal-notice" aria-labelledby="monster-reward-title">
-            <h2 id="monster-reward-title">任務關卡獎勵（任務 1 至 5）</h2>
+            <h2 id="monster-reward-title" data-tab-label="任務關卡獎勵">任務關卡獎勵（任務 1 至 5）</h2>
             <p>地宮、森林、火焰任務 1 至 5 採每場總額制：每場開始時在下表範圍內隨機決定該場的經驗與彩金總額，由該關全部怪物（含頭目）分配。頭目分得最多；小怪分為前半段與後半段，後半段較高，同一段內每隻怪物有高有低。經驗與彩金同值。</p>
             <div class="ecology-table" role="region" aria-label="任務關卡每場總額" tabindex="0">
               <table>
@@ -271,7 +279,7 @@
             <p>Mission 300、隊伍戰與大亂鬥死鬥仍是開始後即停止加入。</p>
           </article>
           <article class="portal-notice" aria-labelledby="market-rules-title">
-            <h2 id="market-rules-title">個人商店搜尋（拍賣場）</h2>
+            <h2 id="market-rules-title" data-tab-label="個人商店搜尋">個人商店搜尋（拍賣場）</h2>
             <p>可上架卡片與精靈，其他玩家可在大廳的個人商店搜尋購買。</p>
             <div class="ecology-table" role="region" aria-label="拍賣場規則" tabindex="0">
               <table>
@@ -289,6 +297,7 @@
           </article>
           <article class="portal-notice" aria-labelledby="quest-resource-title">
             <h2 id="quest-resource-title">任務關卡元素卡</h2>
+            <p>05 關的精靈卡依進度分段解鎖，約四成保留給關底王。<a class="content-link" href="#updates/spe-0-1-8-r1">查看 0.1.8-r1 說明</a></p>
             <p>任務 1 至 5 中，水、火、土、風元素卡改為每人每局各自的卡池，不再由同房玩家共用。卡片隨關卡進度由擊殺取得；通關時進度達 99% 且自己有有效擊殺，會補滿卡池。</p>
             <div class="ecology-table" role="region" aria-label="任務關卡元素卡卡池" tabindex="0">
               <table>
@@ -309,30 +318,45 @@
           <h1 id="shop-title" tabindex="-1">商城</h1>
           <p class="maintenance">商城目前僅供瀏覽與試算。儲值、付款與結算暫停，請勿匯款。</p>
           <article class="portal-notice shop-cash" aria-labelledby="shop-cash-title">
-            <h2 id="shop-cash-title">海外方案</h2>
+            <div class="shop-payment-heading shop-paypal">
+              <h2 id="shop-cash-title">CASH 儲值｜<span>PayPal</span></h2>
+              <span class="shop-payment-badge">海外推薦</span>
+            </div>
+            <span class="shop-payment-region" lang="en">International Payment</span>
             <fieldset class="cash-fieldset" id="shop-cash-estimate">
               <legend>金額試算</legend>
               <div class="cash-plan-grid shop-cash-plans">
-                <button class="cash-plan" type="button" data-usd="1" data-twd-estimate="33" data-credit="800" aria-pressed="true"><span>USD$1</span><small>約 NT$33</small><strong>800 Cash</strong></button>
-                <button class="cash-plan" type="button" data-usd="3" data-twd-estimate="99" data-credit="2800" aria-pressed="false"><span>USD$3</span><small>約 NT$99</small><strong>2,800 Cash</strong></button>
-                <button class="cash-plan" type="button" data-usd="6" data-twd-estimate="198" data-credit="6000" aria-pressed="false"><span>USD$6</span><small>約 NT$198</small><strong>6,000 Cash</strong></button>
-                <button class="cash-plan" type="button" data-usd="15" data-twd-estimate="496" data-credit="16000" aria-pressed="false"><span>USD$15</span><small>約 NT$496</small><strong>16,000 Cash</strong></button>
+                <button class="cash-plan" type="button" data-usd="1" data-credit="800" aria-pressed="true"><span>USD$1</span><strong>800 cash</strong></button>
+                <button class="cash-plan" type="button" data-usd="3" data-credit="2800" aria-pressed="false"><span>USD$3</span><strong>2,800 cash</strong></button>
+                <button class="cash-plan" type="button" data-usd="6" data-credit="6000" aria-pressed="false"><span>USD$6</span><strong>6,000 cash</strong></button>
+                <button class="cash-plan" type="button" data-usd="15" data-credit="16000" aria-pressed="false"><span>USD$15</span><strong>16,000 cash</strong></button>
               </div>
-              <p id="shop-cash-total" role="status">試算結果為 USD$1（約 NT$33），對應 800 Cash。</p>
-              <p class="cash-hint">台幣約值依臺灣銀行 2026/12/04 美元即期賣出匯率 USD$1 ≈ NT$33.07 換算。</p>
+              <p id="shop-cash-total" role="status">USD$1 可獲得 800 cash。</p>
             </fieldset>
+            <button class="cash-button cash-button-primary" id="shop-cash-open" type="button" disabled>前往 PayPal 儲值</button>
+            <p class="cash-hint">方案僅供試算，暫停付款。</p>
           </article>
           <article class="portal-notice shop-cash" aria-labelledby="shop-cash-taiwan-title">
-            <h2 id="shop-cash-taiwan-title">台灣方案</h2>
-            <fieldset class="cash-fieldset" id="shop-cash-taiwan" aria-labelledby="shop-cash-taiwan-title">
+            <div class="cash-taiwan-heading">
+              <div class="cash-taiwan-title">
+                <div class="shop-payment-heading shop-gank">
+                  <h2 id="shop-cash-taiwan-title">CASH 儲值｜<span>Gank</span></h2>
+                  <span class="shop-payment-badge">台灣首選</span>
+                </div>
+                <span class="shop-payment-region" lang="en">Taiwan &amp; International Payment</span>
+              </div>
+              <p class="cash-payment-methods">（支援 <span class="payment-line">Line Pay</span> / <span class="payment-paypal">PayPal</span> / <span class="payment-apple">Apple Pay</span> / <span class="payment-google">Google Pay</span>）</p>
+            </div>
+            <p class="cash-hint" id="shop-cash-taiwan-plan-label">台灣及海外玩家皆可使用，台幣實際價格依 Gank 平台匯率為準。</p>
+            <fieldset class="cash-fieldset" id="shop-cash-taiwan" aria-labelledby="shop-cash-taiwan-title" aria-describedby="shop-cash-taiwan-plan-label">
               <div class="cash-plan-grid shop-cash-plans">
-                <div class="cash-plan cash-plan-link"><span>NT$35</span><strong>800 Cash</strong></div>
-                <div class="cash-plan cash-plan-link"><span>NT$105</span><strong>2,800 Cash</strong></div>
-                <div class="cash-plan cash-plan-link"><span>NT$209</span><strong>6,000 Cash</strong></div>
-                <div class="cash-plan cash-plan-link"><span>NT$521</span><strong>16,000 Cash</strong></div>
+                <a class="cash-plan cash-plan-link" data-usd="1" aria-disabled="true"><span>USD$1</span><strong>800 cash</strong></a>
+                <a class="cash-plan cash-plan-link" data-usd="3" aria-disabled="true"><span>USD$3</span><strong>2,800 cash</strong></a>
+                <a class="cash-plan cash-plan-link" data-usd="6" aria-disabled="true"><span>USD$6</span><strong>6,000 cash</strong></a>
+                <a class="cash-plan cash-plan-link" data-usd="15" aria-disabled="true"><span>USD$15</span><strong>16,000 cash</strong></a>
               </div>
             </fieldset>
-            <p class="cash-hint">金額僅供參考，試算不會建立訂單。</p>
+            <p class="cash-hint">目前暫停建立訂單與對帳。</p>
           </article>
         </section>
         <section class="portal-view" data-panel="support" aria-labelledby="support-title" hidden>
@@ -376,11 +400,20 @@
           <h1 id="forgot-title" tabindex="-1">忘記密碼</h1>
           <p>目前尚未開放自助重設密碼。需要協助時，請透過 Discord 聯絡開發團隊，請勿提供密碼或驗證碼。</p>
           <a class="content-link" href="https://discord.com/users/198976009435873280" target="_blank" rel="noopener noreferrer">聯絡開發團隊</a>
-          <a class="register-button" data-player="forgot" hidden>查看玩家入口的密碼說明</a>
         </section>
         <section class="portal-view" data-panel="register" aria-labelledby="register-title" hidden>
-          <h1 id="register-title" tabindex="-1">建立冒險帳號</h1>
+          <h1 id="register-title" tabindex="-1">建立帳號</h1>
           <p class="maintenance" data-registration-paused>暫停建立帳號，開放時間請留意官網公告。</p>
+          <div class="portal-form" data-registration-preview hidden>
+            <fieldset disabled>
+              <div class="registration-field"><label>登入帳號<input type="text" disabled></label><p class="hint">6–12 個英文字母或數字，供官網與遊戲登入。</p></div>
+              <div class="registration-field"><label>遊戲 ID<input type="text" disabled></label><p class="hint">公開顯示，限 1–10 個中文字、英文字母或數字，須與登入帳號不同。</p></div>
+              <div class="registration-field"><label>遊戲密碼<input type="text" disabled></label></div>
+              <div class="registration-field"><label>確認密碼<input type="text" disabled></label></div>
+              <div class="registration-field"><label>救援信箱<input type="email" disabled></label></div>
+            </fieldset>
+            <button class="register-button" type="button" disabled>建立遊戲帳號</button>
+          </div>
           <div id="public-registration" hidden>
             <p>登入帳號限 6–12 個英文字母或數字。遊戲 ID 限 1–10 個中文字、英文字母或數字，並在遊戲中公開顯示。</p>
             <p>請只在 HTTPS 註冊頁填寫帳號、密碼和救援信箱。建立帳號後，仍須等候遊戲開放。</p>
@@ -395,5 +428,21 @@
       <span>Survival Project: Einherjar</span>
     </footer>
   </div>
+  <template id="member-connection">
+    <div class="cloud-link">
+      <button type="button" class="register-button" data-open-cloud></button>
+      <p class="cloud-state" role="status"></p>
+      <div class="cloud-summary" hidden>
+        <h3>會員摘要</h3>
+        <dl>
+          <div><dt>遊戲 ID</dt><dd dir="auto" data-field="display"></dd></div>
+          <div><dt>公會</dt><dd dir="auto" data-field="guild"></dd></div>
+          <div><dt>職位</dt><dd dir="auto" data-field="role"></dd></div>
+        </dl>
+        <button type="button" class="content-link" data-dismiss>關閉摘要</button>
+      </div>
+      <p class="cloud-help">關閉摘要不會登出。要登出帳號，請在雲端玩家入口按「登出」。</p>
+    </div>
+  </template>
 </body>
 </html>

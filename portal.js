@@ -7,10 +7,7 @@ const playerOrigin = "https://103.122.190.112"
 const playerPaths = new Map([
   ["register", "/register/"],
   ["member", "/register/portal/#member"],
-  ["forgot", "/register/portal/#forgot"],
   ["guild", "/register/portal/#guild"],
-  ["rankings", "/register/portal/#rankings"],
-  ["home", "/register/portal/#home"]
 ])
 
 function configurePlayerLinks() {
@@ -22,12 +19,19 @@ function configurePlayerLinks() {
   // 網站可用時，遊戲、結算及付款仍維持暫停。
   const restricted = mode === "restricted"
   document.getElementById("spe-readonly").hidden = !restricted
-  document.querySelector("[data-restricted]").hidden = !restricted
+  for (const notice of document.querySelectorAll("[data-restricted]")) notice.hidden = !restricted
   document.querySelector("[data-registration-paused]").hidden = !restricted
+  document.querySelector("[data-registration-preview]").hidden = !restricted
   document.getElementById("public-registration").hidden = restricted
   for (const notice of document.querySelectorAll("[data-maintenance]")) notice.hidden = true
   for (const section of document.querySelectorAll("[data-web-only]")) section.hidden = false
   for (const link of document.querySelectorAll("a[data-player]")) {
+    if (link.dataset.player === "guild" && document.documentElement.dataset.memberBridge !== "enabled") {
+      link.href = "#member"
+      link.textContent = "前往會員登入"
+      link.hidden = false
+      continue
+    }
     const path = playerPaths.get(link.dataset.player)
     if (!path || (link.dataset.player === "register" && mode !== "available")) continue
     link.href = new URL(path, playerOrigin).href
@@ -35,6 +39,161 @@ function configurePlayerLinks() {
     link.rel = "noopener noreferrer"
     link.hidden = false
   }
+  if (document.documentElement.dataset.memberBridge === "enabled") configureMemberBridge()
+}
+
+// 只在正式官網與使用者親自開啟的玩家入口之間連動。
+function configureMemberBridge() {
+  if (location.origin !== "https://survival-project-einherjar.github.io" ||
+      window !== window.top || !window.crypto?.getRandomValues) return
+
+  const labels = { member: "會員中心", guild: "公會" }
+  const panels = []
+  const prompt = "登入後，可在雲端按「回官網顯示會員摘要」，只分享遊戲 ID、公會名稱與職位。"
+  const fallback = "無法連動，請改用下方的獨立入口。"
+  const handshakeMs = 12000
+  const summaryMs = 5 * 60 * 1000
+  let session
+  let watch
+  let expires = 0
+
+  function setMessage(text) {
+    for (const panel of panels) panel.querySelector(".cloud-state").textContent = text
+  }
+
+  function setButtons(connected) {
+    for (const panel of panels) {
+      const button = panel.querySelector("[data-open-cloud]")
+      const label = labels[button.dataset.openCloud]
+      button.textContent = connected ? "回到雲端" + label : "開啟雲端" + label + "並登入"
+    }
+  }
+
+  function clearSummary(text) {
+    expires = 0
+    for (const panel of panels) {
+      panel.querySelector(".cloud-summary").hidden = true
+      for (const field of panel.querySelectorAll("[data-field]")) field.textContent = ""
+    }
+    setMessage(text)
+  }
+
+  function disconnect(text) {
+    clearInterval(watch)
+    session = undefined
+    clearSummary(text)
+    setButtons(false)
+  }
+
+  function checkWindow() {
+    if (!session) return
+    if (session.popup.closed) {
+      disconnect("雲端視窗已關閉。官網已清除摘要，未確認雲端登出狀態。")
+    } else if (!session.connected && Date.now() >= session.deadline) {
+      disconnect("連動逾時。可繼續使用已開啟的雲端頁面，或改用下方獨立入口。")
+    } else if (expires && Date.now() >= expires) {
+      disconnect("會員摘要顯示時間已到，已從官網移除。")
+    }
+  }
+
+  function send(message) {
+    session.popup.postMessage({ ...message, nonce: session.nonce }, playerOrigin)
+  }
+
+  function openPlayer(view) {
+    if (view !== "member" && view !== "guild") return
+    checkWindow()
+    try {
+      if (session) {
+        if (session.connected) send({ type: "spe.view", view })
+        session.popup.focus()
+        return
+      }
+      const bytes = crypto.getRandomValues(new Uint8Array(16))
+      const nonce = Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("")
+      const url = view === "guild" ? "/register/portal/#guild" : "/register/portal/#member"
+      const popup = window.open(playerOrigin + url, "_blank")
+      if (!popup || popup.closed) {
+        disconnect("瀏覽器未開啟連動視窗。請允許彈出式視窗，或改用下方獨立入口。")
+        return
+      }
+      session = { popup, nonce, connected: false, deadline: Date.now() + handshakeMs }
+      setMessage("正在連接雲端玩家入口。若未開啟，請改用下方獨立入口。")
+      watch = setInterval(checkWindow, 1000)
+    } catch {
+      disconnect(fallback)
+    }
+  }
+
+  function receive(event) {
+    if (!session || !event.isTrusted || event.origin !== playerOrigin || event.source !== session.popup) return
+    checkWindow()
+    if (!session) return
+    const data = event.data
+    if (!data || Object.getPrototypeOf(data) !== Object.prototype) return
+    const count = Object.keys(data).length
+    if (!session.connected) {
+      if (data.type !== "spe.ready" || count !== 1) return
+      try {
+        send({ type: "spe.connect" })
+        session.connected = true
+        setButtons(true)
+        setMessage(prompt)
+      } catch {
+        disconnect(fallback)
+      }
+      return
+    }
+    if (data.nonce !== session.nonce) return
+    if (data.type === "spe.clear" && count === 2) {
+      disconnect("官網已清除摘要。請至雲端玩家入口確認登入狀態。")
+      return
+    }
+    if (data.type !== "spe.member" || count !== 5) return
+    for (const key of ["display", "guild", "role"]) {
+      const value = data[key]
+      if (typeof value !== "string" || value.length > 128 || [...value].length > 64 ||
+          /[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(value)) return
+    }
+    for (const panel of panels) {
+      for (const field of panel.querySelectorAll("[data-field]")) {
+        field.textContent = data[field.dataset.field] || "未提供"
+      }
+      panel.querySelector(".cloud-summary").hidden = false
+    }
+    expires = Date.now() + summaryMs
+    setMessage("已收到你同意分享的摘要，5 分鐘後自動清除。詳細資料請回雲端查看。")
+  }
+
+  for (const view of ["member", "guild"]) {
+    const link = views.get(view).querySelector("a[data-player]")
+    const panel = document.getElementById("member-connection").content.firstElementChild.cloneNode(true)
+    const button = panel.querySelector("[data-open-cloud]")
+    button.dataset.openCloud = view
+    button.addEventListener("click", event => {
+      if (event.isTrusted) openPlayer(view)
+    })
+    panel.querySelector("[data-dismiss]").addEventListener("click", () => {
+      clearSummary("已關閉官網摘要，雲端登入狀態不變。")
+      button.focus()
+    })
+    panels.push(panel)
+    link.before(panel)
+    link.className = "content-link"
+    link.textContent = "獨立開啟" + labels[view] + "（不連動摘要）"
+  }
+  setButtons(false)
+  setMessage(prompt)
+  document.querySelector("#login-panel [data-player=member]").addEventListener("click", event => {
+    if (!event.isTrusted || event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+    event.preventDefault()
+    openPlayer("member")
+    if (location.hash !== "#member") location.hash = "member"
+  })
+  window.addEventListener("message", receive)
+  window.addEventListener("focus", checkWindow)
+  document.addEventListener("visibilitychange", checkWindow)
+  window.addEventListener("pagehide", () => disconnect(prompt))
 }
 
 const serverRows = document.querySelectorAll("#server-status [data-server]")
@@ -1231,6 +1390,57 @@ function homeNewsView(requested) {
   return "news-entry"
 }
 
+function connectEcologyTabs() {
+  const section = views.get("ecology")
+  if (!section) return
+  const panels = [...section.querySelectorAll(":scope > article")]
+  if (!panels.length) return
+  const list = document.createElement("div")
+  list.className = "ecology-tabs"
+  list.setAttribute("role", "tablist")
+  list.setAttribute("aria-label", "生態分類")
+
+  function select(index) {
+    tabs.forEach((tab, i) => {
+      tab.setAttribute("aria-selected", String(i === index))
+      tab.tabIndex = i === index ? 0 : -1
+      panels[i].hidden = i !== index
+    })
+  }
+
+  const tabs = panels.map((panel, index) => {
+    const heading = panel.querySelector("h2")
+    const tab = document.createElement("button")
+    tab.type = "button"
+    tab.id = heading.id + "-tab"
+    tab.textContent = heading.dataset.tabLabel || heading.textContent
+    tab.setAttribute("role", "tab")
+    if (!panel.id) panel.id = heading.id + "-panel"
+    panel.setAttribute("role", "tabpanel")
+    panel.setAttribute("aria-labelledby", tab.id)
+    panel.tabIndex = 0
+    tab.setAttribute("aria-controls", panel.id)
+    tab.addEventListener("click", () => select(index))
+    tab.addEventListener("keydown", event => {
+      const targets = {
+        ArrowLeft: (index + tabs.length - 1) % tabs.length,
+        ArrowRight: (index + 1) % tabs.length,
+        Home: 0,
+        End: tabs.length - 1
+      }
+      const next = targets[event.key]
+      if (!Number.isInteger(next)) return
+      event.preventDefault()
+      select(next)
+      tabs[next].focus()
+    })
+    list.append(tab)
+    return tab
+  })
+  panels[0].before(list)
+  select(0)
+}
+
 function showView(focusHeading = false) {
   const hash = location.hash.slice(1)
   const requested = hash === "register/portal/#shop" ? "shop" : hash === "login" ? "member" : hash
@@ -1251,6 +1461,7 @@ function showView(focusHeading = false) {
   }
 }
 
+connectEcologyTabs()
 window.addEventListener("hashchange", () => showView(true))
 showView()
 configurePlayerLinks()
@@ -1264,8 +1475,8 @@ function connectShopCashEstimate() {
   for (const choice of choices) {
     choice.addEventListener("click", () => {
       for (const item of choices) item.setAttribute("aria-pressed", String(item === choice))
-      const { usd, twdEstimate, credit } = choice.dataset
-      summary.textContent = `試算結果為 USD$${usd}（約 NT$${twdEstimate}），對應 ${number.format(Number(credit))} Cash。`
+      const { usd, credit } = choice.dataset
+      summary.textContent = `USD$${usd} 可獲得 ${number.format(Number(credit))} cash。`
     })
   }
 }

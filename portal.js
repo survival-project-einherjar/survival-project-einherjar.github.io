@@ -2,22 +2,114 @@
 
 const views = new Map([...document.querySelectorAll("[data-panel]")].map(view => [view.dataset.panel, view]))
 const navigationLinks = document.querySelectorAll(".launcher-tabs [data-view], .portal-sidebar [data-view]")
-// 只在核准開放玩家入口後切換。Pages 不查詢後端，也不接收登入資料。
-const playerServicesOpen = false
+// 僅決定官網顯示哪些入口。來源限制及交易權限由 HTTPS 後端執行。
 const playerOrigin = "https://103.122.190.112"
+const playerPaths = new Map([
+  ["register", "/register/"],
+  ["member", "/register/portal/#member"],
+  ["forgot", "/register/portal/#forgot"],
+  ["guild", "/register/portal/#guild"],
+  ["rankings", "/register/portal/#rankings"],
+  ["home", "/register/portal/#home"]
+])
 
 function configurePlayerLinks() {
-  if (!playerServicesOpen) return
+  const local = location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)
+  const preview = local && new URLSearchParams(location.search).get("preview") === "restricted"
+  const mode = preview ? "restricted" : document.documentElement.dataset.website
+  if (mode !== "restricted" && mode !== "available") return
+
+  // 網站可用時，遊戲、結算及付款仍維持暫停。
+  const status = document.querySelector(".website-status")
+  if (mode === "available") {
+    status.querySelector("[data-web-label]").textContent = "帳號與會員服務已開放"
+    status.querySelector("[data-restricted]").hidden = true
+    document.querySelector("[data-registration-paused]").hidden = true
+    document.getElementById("public-registration").hidden = false
+  }
+  status.hidden = false
   for (const notice of document.querySelectorAll("[data-maintenance]")) notice.hidden = true
-  for (const state of document.querySelectorAll("[data-server-state]")) state.textContent = "請至玩家入口查詢"
+  for (const section of document.querySelectorAll("[data-web-only]")) section.hidden = false
   for (const link of document.querySelectorAll("a[data-player]")) {
-    const view = link.dataset.player
-    const path = view === "register" ? "/register/" : "/register/portal/#" + view
+    const path = playerPaths.get(link.dataset.player)
+    if (!path || (link.dataset.player === "register" && mode !== "available")) continue
     link.href = new URL(path, playerOrigin).href
     link.target = "_blank"
     link.rel = "noopener noreferrer"
     link.hidden = false
   }
+}
+
+function configureGameStatus() {
+  const rows = document.querySelectorAll("#server-status [data-server]")
+  function render(services) {
+    for (const row of rows) {
+      const value = services?.[row.dataset.server]
+      const status = value === true ? "online" : value === false ? "offline" : "unknown"
+      if (row.dataset.status === status) continue
+      row.dataset.status = status
+      row.querySelector("[data-server-state]").textContent =
+        status === "online" ? "線上" : status === "offline" ? "離線" : "無法取得"
+    }
+  }
+
+  // 只有人工確認停服時使用 offline。即時查詢失敗不推定停服。
+  const mode = document.documentElement.dataset.gameStatus
+  if (mode === "offline") {
+    render({ login: false, classic: false, einherjar: false })
+    return
+  }
+  if (mode !== "live") return
+
+  const endpoint = new URL("/register/status.json", playerOrigin)
+  let pending
+  let timer
+  let nextCheck = 0
+
+  function pause() {
+    clearTimeout(timer)
+    pending?.abort()
+    pending = undefined
+  }
+
+  async function refresh() {
+    if (document.hidden || pending) return
+    clearTimeout(timer)
+    const wait = nextCheck - Date.now()
+    if (wait > 0) {
+      timer = setTimeout(refresh, wait)
+      return
+    }
+    const controller = new AbortController()
+    pending = controller
+    const deadline = setTimeout(() => controller.abort(), 4000)
+    let services
+    try {
+      const response = await fetch(endpoint, {
+        method: "GET", credentials: "omit", referrerPolicy: "no-referrer",
+        mode: "cors", cache: "no-store", redirect: "error", signal: controller.signal
+      })
+      if (response.status === 200) services = (await response.json())?.services
+    } catch {
+      // 狀態服務或網路異常不影響官網導覽。
+    } finally {
+      clearTimeout(deadline)
+    }
+    if (pending !== controller) return
+    pending = undefined
+    render(services)
+    const complete = [...rows].every(row => row.dataset.status !== "unknown")
+    const delay = complete ? 30000 : 90000
+    nextCheck = Date.now() + delay
+    if (!document.hidden) timer = setTimeout(refresh, delay)
+  }
+
+  document.addEventListener("visibilitychange", () => document.hidden ? pause() : refresh())
+  window.addEventListener("pagehide", pause)
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) refresh()
+  })
+  refresh()
 }
 
 const portalNews = {
@@ -718,7 +810,8 @@ function showView(focusHeading = false) {
   if (focusHeading) {
     heading.focus({ preventScroll: true })
     if (heading.getBoundingClientRect().top < 0 || matchMedia("(max-width: 640px)").matches) {
-      heading.scrollIntoView({ block: "start" })
+      const top = active.dataset.panel === "home" ? document.querySelector(".portal-layout") : heading
+      top.scrollIntoView({ block: "start" })
     }
   }
 }
@@ -726,8 +819,8 @@ function showView(focusHeading = false) {
 window.addEventListener("hashchange", () => showView(true))
 showView()
 configurePlayerLinks()
-connectSupport()
 connectShopCashEstimate()
+configureGameStatus()
 
 function connectShopCashEstimate() {
   const choices = document.querySelectorAll("#shop-cash-estimate button[data-credit]")
@@ -737,66 +830,147 @@ function connectShopCashEstimate() {
     choice.addEventListener("click", () => {
       for (const item of choices) item.setAttribute("aria-pressed", String(item === choice))
       const { usd, twdEstimate, credit } = choice.dataset
-      summary.textContent = `USD$${usd}（約 NT$${twdEstimate}）可獲得 ${number.format(Number(credit))} Cash。`
+      summary.textContent = `試算結果為 USD$${usd}（約 NT$${twdEstimate}），對應 ${number.format(Number(credit))} Cash。`
     })
   }
 }
 
-function connectSupport() {
-  const options = document.querySelector("#support-amount-options")
-  const custom = document.querySelector("#support-custom-button")
-  const field = document.querySelector("#support-custom-field")
-  const input = document.querySelector("#support-custom-amount")
-  const label = document.querySelector("#support-amount-value")
-  const status = document.querySelector("#support-status")
-  const paypal = document.querySelector("#support-paypal-link")
-  const checkout = "https://www.paypal.com/ncp/payment/EZ3B823665D82"
-  const minimum = 99
-  let preset = minimum
-  const formatAmount = cents => "USD$" + (cents / 100).toFixed(2)
-  const presets = [minimum, 299].map(amount => {
-    const element = document.createElement("button")
-    element.type = "button"
-    element.className = "register-button support-amount-btn"
-    element.textContent = formatAmount(amount)
-    element.addEventListener("click", () => select(amount))
-    options.insertBefore(element, custom)
-    return [amount, element]
-  })
-
-  function update(showError = false) {
-    const raw = input.value.trim()
-    const parts = /^(\d+)(?:\.(\d{1,2}))?$/.exec(raw)
-    const amount = preset ?? (parts ? Number(parts[1]) * 100 + Number((parts[2] ?? "").padEnd(2, "0")) : NaN)
-    const valid = Number.isSafeInteger(amount) && amount >= minimum
-    label.textContent = valid ? formatAmount(amount) : "尚未輸入"
-    input.setAttribute("aria-invalid", String(showError && !valid && Boolean(raw)))
-    if (!showError || valid) status.textContent = ""
-    else if (!raw) status.textContent = "請輸入贊助金額"
-    else if (!parts) status.textContent = "請輸入美元金額，最多兩位小數。"
-    else status.textContent = "最低贊助金額為 USD$0.99。"
-    paypal.href = valid ? checkout : "#"
-    paypal.setAttribute("aria-disabled", String(!valid))
-    paypal.classList.toggle("is-disabled", !valid)
-  }
-
-  function select(amount) {
-    preset = amount
-    for (const [value, element] of presets) element.setAttribute("aria-pressed", String(value === amount))
-    custom.setAttribute("aria-pressed", String(amount === null))
-    field.hidden = amount !== null
-    input.setAttribute("aria-required", String(amount === null))
-    if (amount === null) input.focus()
-    update()
-  }
-
-  custom.addEventListener("click", () => select(null))
-  input.addEventListener("input", () => update(true))
-  paypal.addEventListener("click", event => {
-    if (paypal.getAttribute("aria-disabled") === "true") {
-      event.preventDefault()
-      update(true)
+function setRankings(ranking, emptyMessage) {
+  const formatter = new Intl.NumberFormat("zh-TW")
+  for (const dest of document.querySelectorAll("[data-rankings]")) {
+    if (!ranking?.length) {
+      dest.replaceChildren(makeNode("p", emptyMessage))
+      continue
     }
-  })
-  select(minimum)
+    const table = makeNode("table")
+    const headings = table.createTHead().insertRow()
+    const includeLeader = !dest.closest('[data-panel="home"]')
+    const columns = ["排名", "公會", "本週積分"]
+    if (includeLeader) columns.push("會長")
+    for (const text of columns) {
+      const header = makeNode("th", text)
+      header.scope = "col"
+      headings.append(header)
+    }
+    const body = table.createTBody()
+    ranking.forEach((entry, index) => {
+      const row = body.insertRow()
+      const cells = [String(index + 1), entry.name, formatter.format(entry.points)]
+      if (includeLeader) cells.push(entry.leader || "—")
+      for (const text of cells) {
+        row.append(makeNode("td", text))
+      }
+    })
+    dest.replaceChildren(table)
+  }
 }
+
+const emblemWidth = 12
+const emblemHeight = 13
+// sp.exe draws every guild mark (0x469930) with a source colour key of pure blue: RGB565 0x001F is transparent.
+const emblemTransparent = 0x001f
+
+function emblemCanvas(emblem, className) {
+  const canvas = makeNode("canvas")
+  if (className) canvas.className = className
+  canvas.width = emblemWidth
+  canvas.height = emblemHeight
+  canvas.setAttribute("role", "img")
+  canvas.setAttribute("aria-label", "公會徽章")
+  if (!emblem) return canvas
+  const context = canvas.getContext("2d")
+  const image = context.createImageData(emblemWidth, emblemHeight)
+  for (let i = 0; i < image.data.length; i += 4) {
+    const pixel = parseInt(emblem.slice(i, i + 2), 16) | (parseInt(emblem.slice(i + 2, i + 4), 16) << 8)
+    image.data[i] = (pixel >> 11) * 255 / 31
+    image.data[i + 1] = ((pixel >> 5) & 63) * 255 / 63
+    image.data[i + 2] = (pixel & 31) * 255 / 31
+    image.data[i + 3] = pixel === emblemTransparent ? 0 : 255
+  }
+  context.putImageData(image, 0, 0)
+  return canvas
+}
+
+function setPlayerRanking(board, entries) {
+  const body = document.getElementById(board + "-rows")
+  if (!body) return
+  const message = document.getElementById(board + "-message")
+  const players = Array.isArray(entries) ? entries.slice(0, 10) : null
+  const valid = players?.every(player => typeof player?.name === "string" && player.name.trim()
+    && Number.isInteger(player.level) && player.level >= 0 && player.level <= 32)
+  const populated = valid && players.length > 0
+  body.closest("table").hidden = !populated
+  message.hidden = populated
+  if (!populated) {
+    body.replaceChildren()
+    message.textContent = board === "coin"
+      ? (valid ? "目前尚無 SPE 幣獲得紀錄。" : "目前無法查詢 SPE 幣排行。")
+      : (valid ? "目前尚無玩家排名。" : "目前無法查詢經驗排名。")
+    return
+  }
+  body.replaceChildren(...players.map(({ name, level, emblem }, index) => {
+    const row = makeNode("tr")
+    const player = makeNode("div")
+    player.className = "experience-player"
+    const badge = makeNode("span")
+    badge.className = "experience-badge"
+    badge.setAttribute("role", "img")
+    badge.setAttribute("aria-label", "等級 " + level)
+    badge.style.setProperty("--rank", String(level))
+    // The catalog has animated artwork from rank 21. Keep the static sprite until it loads.
+    if (level >= 21) {
+      const motion = new Image()
+      motion.alt = ""
+      motion.className = level <= 25 ? "rank-small" : level === 28 ? "rank-wide" : "rank-large"
+      motion.onload = () => { if (badge.isConnected) badge.append(motion) }
+      motion.src = "./card-art/images_global_card_card_image_spe_rank_" + level + "_v1.png"
+    }
+    player.append(badge, makeNode("span", name))
+    const nameCell = makeNode("td")
+    nameCell.append(player)
+    row.append(makeNode("td", (index + 1) + "."), nameCell)
+    if (board === "experience") {
+      const guildCell = makeNode("td")
+      if (typeof emblem === "string" && /^[0-9a-f]{624}$/i.test(emblem)) {
+        guildCell.append(emblemCanvas(emblem, "experience-emblem"))
+      }
+      row.append(guildCell)
+    }
+    return row
+  }))
+}
+
+// 使用官網公開排行榜。會員登入與交易一律留在 HTTPS 玩家入口。
+async function loadRankings() {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), 6000)
+  try {
+    const response = await fetch(new URL("/register/rankings.json", playerOrigin), {
+      signal: controller.signal, mode: "cors", credentials: "omit", redirect: "error",
+      referrerPolicy: "no-referrer", cache: "no-store"
+    })
+    if (response.status !== 200 || !response.headers.get("content-type")?.includes("application/json")) {
+      throw new Error("Ranking service unavailable")
+    }
+    const { ranking, experience_ranking, spe_coin_ranking } = await response.json()
+    const valid = Array.isArray(ranking) && ranking.every(guild => typeof guild?.name === "string"
+      && (Number.isSafeInteger(guild.points) || (typeof guild.points === "string" && /^-?\d{1,15}$/.test(guild.points))) && (guild.leader == null || typeof guild.leader === "string"))
+    setRankings(valid ? ranking : null, valid ? "本週尚無公會積分。" : "目前無法查詢公會排名。")
+    setPlayerRanking("experience", experience_ranking)
+    setPlayerRanking("coin", spe_coin_ranking)
+  } catch {
+    const restricted = document.documentElement.dataset.website === "restricted"
+    setRankings(null, restricted ? "公會排名暫限指定網路查詢。" : "目前無法查詢公會排名。")
+    setPlayerRanking("experience", null)
+    setPlayerRanking("coin", null)
+    if (restricted) {
+      for (const id of ["experience-message", "coin-message"]) {
+        document.getElementById(id).textContent = "排行榜暫限指定網路查詢。"
+      }
+    }
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+loadRankings()

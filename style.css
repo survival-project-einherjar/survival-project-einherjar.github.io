@@ -449,7 +449,7 @@ input {
 .server-list li {
   --server-light: #afc6df;
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) auto;
+  grid-template-columns: 24px minmax(0, 1fr);
   align-items: center;
   gap: 8px;
   min-height: 51px;
@@ -472,10 +472,10 @@ input {
 .server-list [data-status="online"] .server-light::before { background: var(--server-light); }
 .server-list [data-status="offline"] .server-light::before { height: 2px; border: none; background: var(--server-light); }
 .server-light canvas { position: absolute; inset: 0; }
-.server-label { display: grid; gap: 2px; }
+.server-label { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; }
 .server-label strong { color: #eff8ff; font-size: .95rem; }
 [data-server-state] { color: var(--server-light); font-size: .75rem; font-weight: 700; }
-.server-count { color: #edf6ff; font-size: .88rem; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.server-note { margin: 0 10px 10px; color: var(--muted); font-size: .78rem; line-height: 1.5; }
 .server-status > a { display: block; margin: 0 11px 10px; }
 
 .member-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
@@ -582,3 +582,37 @@ a.register-button { text-decoration: none; }
 }
 
 .download-buttons > div:last-child { min-height: 3.5rem; }
+
+.website-status {
+  margin: 8px var(--spe-gutter, 14px);
+  padding: 12px 16px;
+  border: 1px solid #397baf;
+  border-radius: 6px;
+  background: #08233d;
+  line-height: 1.6;
+}
+.website-status strong { color: #a8dcff; margin-right: 1em; }
+.website-status span { display: inline-block; color: #ffdf85; }
+.website-status p { margin: 4px 0 0; color: #bcd6ed; font-size: .875rem; }
+.member-guide { margin: 1rem 0; }
+.member-guide div { padding: 8px 0; border-top: 1px solid var(--border); }
+.member-guide dt { font-weight: bold; }
+.member-guide dd { margin: 4px 0 0; color: #bcd6ed; line-height: 1.6; }
+.member-help { margin-top: 18px; }
+.portal-view .register-button { padding: 8px; text-align: center; }
+@media (max-width: 640px) {
+  .website-status strong { display: block; margin: 0; }
+  .website-status { padding: 10px 12px; font-size: .9rem; }
+}
+
+@media (max-width: 640px) {
+  .portal-layout:has([data-panel="home"]:not([hidden])) .portal-sidebar { display: contents; }
+  .portal-layout:has([data-panel="home"]:not([hidden])) .server-status { grid-row: 1; }
+  .portal-layout:has([data-panel="home"]:not([hidden])) .portal-content { grid-row: 2; }
+  .server-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .server-list li { display: block; padding: 8px 0; }
+  .server-list li + li { border: 0; border-left: 1px solid #244a70; }
+  .server-list .server-light { display: none; }
+  .server-label { display: grid; justify-content: center; text-align: center; }
+  .server-note { text-align: center; }
+}

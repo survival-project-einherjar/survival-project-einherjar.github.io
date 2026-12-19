@@ -1,48 +1,60 @@
 <!doctype html>
-<html lang="zh-Hant-TW">
+<html lang="zh-Hant-TW" data-website="restricted" data-game-status="offline">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Survival Project: Einherjar（SPE）官方首頁，提供公告、版本更新、遊戲介紹與下載。">
   <title>Survival Project: Einherjar｜官方首頁</title>
-  <link rel="icon" href="assets/favicon.ico?v=spe-1" type="image/x-icon">
+  <link rel="icon" href="assets/favicon.ico?v=ember02-70-20261214" type="image/x-icon">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
-  <link rel="stylesheet" href="style.css?v=018-pages-20261219">
-  <script src="portal.js?v=018-pages-20261219" defer></script>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://103.122.190.112/register/status.json https://103.122.190.112/register/rankings.json; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <link rel="stylesheet" href="style.css?v=018-web-1219-4">
+  <link rel="stylesheet" href="spe-home-cinematic.css?v=018-web-1219-4">
+  <script src="portal.js?v=018-web-1219-4" defer></script>
 </head>
-<body>
+<body class="spe-portal">
   <div class="launcher">
     <header class="launcher-header">
-      <div class="brand-lockup">
-        <a href="#home" aria-label="回到 SPE 首頁">
-          <img class="brand" src="assets/launcher-mark.png" alt="" width="206" height="76">
-        </a>
-        <span class="game-name">Survival Project: Einherjar</span>
-      </div>
+      <a class="spe-home-brand" href="#home">
+        <img class="spe-brand-crystal" src="assets/launcher-mark.png?v=ember02-70-20261214" alt="" width="44" height="44">
+        <span class="spe-brand-title">彩虹冒險：艾恩海爾</span><span class="spe-brand-motto">   -  英靈們！踏著彩虹橋回來吧！</span>
+        <small lang="en">SURVIVAL PROJECT: EINHERJAR</small>
+      </a>
+      <a class="spe-home-codex" href="https://lucienwooo.github.io/Survival-Project-Data/">裝備圖鑑</a>
       <span class="project-mark" aria-label="專案縮寫 SPE">SPE</span>
     </header>
     <div class="launcher-band launcher-marquee">
       <span>Survival Project: Einherjar</span>
     </div>
+    <div class="spe-home-hero">
+      <img class="spe-home-art" src="assets/spe-einherjar-fairy.webp" alt="" width="1672" height="941" fetchpriority="high">
+      <div class="spe-home-copy">
+        <p>CINEMATIC / SPE</p>
+        <h2>讓冒險，再次開始</h2>
+        <span>Survival Project: Einherjar</span>
+      </div>
+    </div>
     <nav class="launcher-tabs" aria-label="網站導覽">
       <a class="home-tab" href="#home" data-view="home" aria-current="page">
         <img src="assets/mushroom.png" alt="" width="22" height="22">首頁
       </a>
-      <a href="#download" data-view="download">下載</a>
       <a href="#guild" data-view="guild">公會</a>
       <a href="#member" data-view="member">會員</a>
-      <a class="mobile-register" href="#register" data-view="register">註冊</a>
       <a href="#ecology" data-view="ecology">生態</a>
       <a href="#shop" data-view="shop">商城</a>
-      <a href="#support" data-view="support">贊助</a>
+      <a id="download-tab" href="#download" data-view="download">下載</a>
     </nav>
+    <section class="website-status" aria-label="服務狀態" hidden>
+      <strong data-web-label>會員查詢僅限指定網路</strong>
+      <span>遊戲尚未對外開放，結算、儲值與付款暫停。</span>
+      <p data-restricted>目前僅供查詢，暫停註冊與資料變更。若新分頁顯示 503，請等待開放公告。</p>
+    </section>
     <div class="portal-layout">
       <aside class="portal-sidebar" aria-label="玩家入口">
         <section class="login-panel" id="login-panel" aria-labelledby="login-title">
           <h2 id="login-title" class="launcher-band">玩家入口</h2>
           <div class="login-fields">
-            <p class="login-status" data-maintenance>維護中，暫停登入及註冊。</p>
+            <p class="login-status" data-maintenance>玩家入口維護中，暫停登入與註冊。</p>
             <a class="register-button" data-player="member" hidden>登入會員中心</a>
             <div class="login-links">
               <a href="#register" data-view="register">建立帳號</a>
@@ -56,31 +68,33 @@
           <a class="discord-link" href="https://discord.gg/ABYUDwbWJY">
             <img src="assets/discord.svg" alt="" width="64" height="48">Discord
           </a>
+          <a class="spe-home-extra" href="#ecology">生態</a>
+          <a class="spe-home-extra" href="#shop">商城</a>
         </nav>
         <section id="server-status" class="server-status" aria-labelledby="server-status-title">
           <h2 id="server-status-title" class="launcher-band" data-art>
             <span>伺服器狀態</span>
-            <img class="server-status-title-art" src="assets/server-status-title.png" width="184" height="33" alt="">
           </h2>
           <ul class="server-list" aria-live="polite" aria-atomic="true">
+            <li data-server="login" data-status="unknown">
+              <span class="server-light" aria-hidden="true"></span>
+              <span class="server-label"><strong>遊戲登入</strong><span data-server-state>無法取得</span></span>
+            </li>
             <li data-server="classic" data-status="unknown">
               <span class="server-light" aria-hidden="true"></span>
-              <span class="server-label"><strong>拉格納</strong><span data-server-state>維護中</span></span>
-              <span class="server-count" data-server-count>—</span>
+              <span class="server-label"><strong>拉格納</strong><span data-server-state>無法取得</span></span>
             </li>
             <li data-server="einherjar" data-status="unknown">
               <span class="server-light" aria-hidden="true"></span>
-              <span class="server-label"><strong>比約恩</strong><span data-server-state>維護中</span></span>
-              <span class="server-count" data-server-count>—</span>
+              <span class="server-label"><strong>比約恩</strong><span data-server-state>無法取得</span></span>
             </li>
           </ul>
-          <a class="content-link" data-player="home" hidden>查看即時狀態</a>
+          <p class="server-note">服務狀態不代表已開放遊戲。</p>
         </section>
       </aside>
       <main id="portal-content" class="portal-content">
         <section class="portal-view" data-panel="home" aria-labelledby="home-title">
           <h1 id="home-title" tabindex="-1">SPE 官方首頁</h1>
-          <p class="maintenance" data-maintenance>伺服器維護中，暫停遊戲、帳號服務與商城。公告和下載照常開放。</p>
           <section class="portal-notice home-section" aria-labelledby="home-news-title">
             <header><h2 id="home-news-title">公告</h2><a class="content-link" href="#announcements">全部公告</a></header>
             <ul class="home-list" data-news-list="announcements"></ul>
@@ -91,8 +105,23 @@
           </section>
           <section class="portal-notice home-section" aria-labelledby="home-ranking-title">
             <header><h2 id="home-ranking-title">公會排名</h2><a class="content-link" href="#rankings">本週排名</a></header>
-            <p data-maintenance>維護期間暫停查詢公會排名。</p>
-            <a class="content-link" data-player="rankings" hidden>前往玩家入口查看排名</a>
+            <div class="rankings" data-rankings><p>正在查詢排名…</p></div>
+          </section>
+          <section class="portal-notice home-section experience-board" aria-labelledby="experience-title">
+            <header><h2 id="experience-title">經驗排行榜</h2><span>TOP 10</span></header>
+            <p id="experience-message" role="status">正在查詢排名…</p>
+            <table aria-labelledby="experience-title" hidden>
+              <thead><tr><th scope="col">排名</th><th scope="col">遊戲 ID</th><th scope="col" aria-label="公會徽章"></th></tr></thead>
+              <tbody id="experience-rows"></tbody>
+            </table>
+          </section>
+          <section class="portal-notice home-section experience-board coin-board" aria-labelledby="spe-coin-ranking-title">
+            <header><h2 id="spe-coin-ranking-title">SPE<picture class="eco-coin"><source media="(prefers-reduced-motion: reduce)" srcset="assets/favicon.ico?v=ember02-70-20261214"><img src="assets/launcher-mark.png?v=ember02-70-20261214" width="26" height="26" alt="幣"></picture>排行</h2><span>TOP 10</span></header>
+            <p id="coin-message" role="status">正在查詢排名…</p>
+            <table aria-labelledby="spe-coin-ranking-title" hidden>
+              <thead><tr><th scope="col">排名</th><th scope="col">遊戲 ID</th></tr></thead>
+              <tbody id="coin-rows"></tbody>
+            </table>
           </section>
         </section>
         <section class="portal-view" data-panel="announcements" aria-labelledby="announcements-title" hidden>
@@ -115,14 +144,13 @@
           <h1 id="rankings-title" tabindex="-1">公會排名</h1>
           <article class="portal-notice">
             <h2>本週公會積分</h2>
-            <p data-maintenance>維護期間暫停查詢公會排名。</p>
-            <a class="content-link" data-player="rankings" hidden>前往玩家入口查看排名</a>
+            <div class="rankings" data-rankings><p>正在查詢排名…</p></div>
           </article>
         </section>
         <section class="portal-view" data-panel="guild" aria-labelledby="guild-title" hidden>
           <h1 id="guild-title" tabindex="-1">公會</h1>
           <article class="portal-notice">
-            <p>登入後即可查看所有公會、建立公會或申請加入。</p>
+            <p>登入後可查詢公會資料。</p>
             <p data-maintenance>維護期間暫停公會服務。</p>
             <a class="register-button" data-player="guild" hidden>前往公會</a>
           </article>
@@ -131,9 +159,19 @@
           <h1 id="member-title" tabindex="-1">會員中心</h1>
           <article class="portal-notice">
             <h2>帳號概覽</h2>
-            <p>請在 HTTPS 玩家入口登入，查看角色、裝備及背包。</p>
-            <p data-maintenance>伺服器維護中，暫停登入及會員服務。</p>
-            <a class="register-button" data-player="member" hidden>登入會員中心</a>
+            <p>請在 HTTPS 玩家入口登入。角色資訊、背包與裝備都在會員中心。</p>
+            <a class="register-button" data-player="member" hidden>登入並查看角色、背包與裝備</a>
+            <dl class="member-guide" data-web-only hidden>
+              <div><dt>角色資訊</dt><dd>查看遊戲 ID、公會與持有的彩金。</dd></div>
+              <div><dt>卡片背包</dt><dd>選取卡片，查看等級、技能與裝備位置。</dd></div>
+              <div><dt>會員裝備</dt><dd>查看會員 SP 裝備與寵物。</dd></div>
+            </dl>
+            <p data-maintenance>玩家入口維護中，暫停網站登入及會員服務。</p>
+            <div class="login-links member-help">
+              <a href="#register">建立帳號</a>
+              <a href="#forgot">忘記密碼</a>
+              <a href="#shop">查看商城方案</a>
+            </div>
           </article>
         </section>
         <section class="portal-view" data-panel="ecology" aria-labelledby="ecology-title" hidden>
@@ -272,10 +310,9 @@
         </section>
         <section class="portal-view" data-panel="shop" aria-labelledby="shop-title" hidden>
           <h1 id="shop-title" tabindex="-1">商城</h1>
-          <p class="maintenance" data-maintenance>商城維護中，暫停儲值。以下方案僅供試算。</p>
-          <a class="register-button" data-player="shop" hidden>前往商城儲值</a>
+          <p class="maintenance">商城目前僅供瀏覽與試算。儲值、付款與結算暫停，請勿匯款。</p>
           <article class="portal-notice shop-cash" aria-labelledby="shop-cash-title">
-            <h2 id="shop-cash-title">Cash 儲值 海外</h2>
+            <h2 id="shop-cash-title">海外方案</h2>
             <fieldset class="cash-fieldset" id="shop-cash-estimate">
               <legend>金額試算</legend>
               <div class="cash-plan-grid shop-cash-plans">
@@ -284,19 +321,13 @@
                 <button class="cash-plan" type="button" data-usd="6" data-twd-estimate="198" data-credit="6000" aria-pressed="false"><span>USD$6</span><small>約 NT$198</small><strong>6,000 Cash</strong></button>
                 <button class="cash-plan" type="button" data-usd="15" data-twd-estimate="496" data-credit="16000" aria-pressed="false"><span>USD$15</span><small>約 NT$496</small><strong>16,000 Cash</strong></button>
               </div>
-              <p id="shop-cash-total" role="status">USD$1（約 NT$33）可獲得 800 Cash。</p>
+              <p id="shop-cash-total" role="status">試算結果為 USD$1（約 NT$33），對應 800 Cash。</p>
               <p class="cash-hint">台幣約值依臺灣銀行 2026/12/04 美元即期賣出匯率 USD$1 ≈ NT$33.07 換算。</p>
             </fieldset>
           </article>
           <article class="portal-notice shop-cash" aria-labelledby="shop-cash-taiwan-title">
-            <div class="cash-taiwan-heading">
-              <div class="cash-taiwan-title">
-                <h2 id="shop-cash-taiwan-title">Cash 儲值 台灣</h2>
-                <span id="shop-cash-taiwan-plan-label">台幣方案</span>
-              </div>
-              <p class="cash-payment-methods">（支援 <span class="payment-line">Line Pay</span> / <span class="payment-paypal">PayPal</span> / <span class="payment-apple">Apple Pay</span> / <span class="payment-google">Google Pay</span>）</p>
-            </div>
-            <fieldset class="cash-fieldset" id="shop-cash-taiwan" aria-labelledby="shop-cash-taiwan-plan-label">
+            <h2 id="shop-cash-taiwan-title">台灣方案</h2>
+            <fieldset class="cash-fieldset" id="shop-cash-taiwan" aria-labelledby="shop-cash-taiwan-title">
               <div class="cash-plan-grid shop-cash-plans">
                 <div class="cash-plan cash-plan-link"><span>NT$35</span><strong>800 Cash</strong></div>
                 <div class="cash-plan cash-plan-link"><span>NT$105</span><strong>2,800 Cash</strong></div>
@@ -304,41 +335,16 @@
                 <div class="cash-plan cash-plan-link"><span>NT$521</span><strong>16,000 Cash</strong></div>
               </div>
             </fieldset>
-            <p class="cash-hint">台幣換算僅供參考，實際金額與可用付款方式以 Gank 平台結帳顯示為準。</p>
+            <p class="cash-hint">金額僅供參考，試算不會建立訂單。</p>
           </article>
         </section>
         <section class="portal-view" data-panel="support" aria-labelledby="support-title" hidden>
-          <header class="support-page-header">
-            <h1 id="support-title" tabindex="-1">贊助</h1>
-            <p>領取獎勵請務必截圖付款資訊至DC洽詢<a class="content-link" href="https://discord.com/users/198976009435873280" target="_blank" rel="noopener noreferrer">開發團隊</a>(目前獎勵未定)</p>
-          </header>
+          <h1 id="support-title" tabindex="-1">贊助</h1>
+          <p class="maintenance">贊助付款與結算暫停，請勿透過舊連結或 QR Code 付款。</p>
           <article class="portal-notice">
-            <h2>免費贊助</h2>
-            <p>點擊下方的蝦皮／MOMO 分潤連結，購買任何商品或下單自己的購物車，即可贊助到我。</p>
-            <div class="guild-actions">
-              <a class="content-link" href="https://s.shopee.tw/3qLtXtL3XE" target="_blank" rel="noopener noreferrer">前往蝦皮分潤連結</a>
-              <a class="content-link" href="https://s.momoshop.com.tw/s/TtvTDUeB" target="_blank" rel="noopener noreferrer">前往 MOMO 分潤</a>
-            </div>
-          </article>
-          <article class="portal-notice sponsor-qr-section">
-            <h2>若不嫌棄，請我喝飲料</h2>
-            <p>贊助 QR code（支援 Line Pay / PayPal / Apple Pay / Google Pay）</p>
-            <img class="sponsor-qr" src="assets/sponsor-qr.png" alt="贊助付款 QR code" width="512" height="512">
-          </article>
-          <article class="portal-notice support-section" aria-labelledby="support-heading">
-            <h2 id="support-heading">支持 <strong>Survival Project: Einherjar</strong></h2>
-            <p>如果這個網站對你有幫助，歡迎請我喝杯咖啡。</p>
-            <div id="support-amount-options" class="guild-actions support-amount-options" role="group" aria-label="選擇贊助金額">
-              <button id="support-custom-button" class="register-button support-amount-btn" type="button" aria-controls="support-custom-field" aria-pressed="false">自訂金額</button>
-            </div>
-            <label id="support-custom-field" class="support-custom-field" for="support-custom-amount" hidden>
-              <span>自訂金額（美元）</span>
-              <input id="support-custom-amount" class="support-custom-input" type="text" inputmode="decimal" maxlength="12" placeholder="輸入金額" autocomplete="off" aria-describedby="support-status">
-            </label>
-            <p id="support-selected-amount" class="support-selected-amount" aria-live="polite">贊助金額：<span id="support-amount-value">USD$0.99</span></p>
-            <a id="support-paypal-link" class="content-link support-paypal-btn is-disabled" href="#" target="_blank" rel="noopener noreferrer" aria-disabled="true">使用 PayPal 贊助</a>
-            <p id="support-status" class="support-status" role="status" aria-live="polite"></p>
-            <p class="support-note">請在 PayPal 付款頁輸入上方選擇的美元金額。贊助完全自願。</p>
+            <h2>聯絡開發團隊</h2>
+            <p>如有既有訂單問題，請透過 Discord 聯絡開發團隊。請勿公開張貼交易資料。</p>
+            <a class="content-link" href="https://discord.com/users/198976009435873280" target="_blank" rel="noopener noreferrer">聯絡開發團隊</a>
           </article>
         </section>
         <section class="portal-view" data-panel="system" aria-labelledby="system-title" hidden>
@@ -352,7 +358,7 @@
         </section>
         <section class="portal-view" data-panel="download" aria-labelledby="download-title" hidden>
           <h1 id="download-title" tabindex="-1">遊戲下載</h1>
-          <p class="maintenance" data-maintenance>伺服器維護中，暫停登入。已安裝 0.1.8 的玩家只需更新一次連線設定，請勿使用舊版連線工具。</p>
+          <p class="maintenance">遊戲尚未對外開放。已安裝 0.1.8 的玩家只需更新一次連線設定，請勿使用舊版連線工具。</p>
           <div class="download-buttons">
             <div><a class="download-button" href="https://github.com/survival-project-einherjar/survival-project-einherjar.github.io/releases/download/v0.1.8/SPE-0.1.8-Setup-zh-TW.exe"><span>0.1.8</span> <span>主程式</span></a></div>
             <a class="download-button download-tool" href="updates/SPE-Display-Mode.bat" download><span>SPE</span> <span>顯示切換工具</span></a>
@@ -371,15 +377,18 @@
         </section>
         <section class="portal-view" data-panel="forgot" aria-labelledby="forgot-title" hidden>
           <h1 id="forgot-title" tabindex="-1">忘記密碼</h1>
-          <p>網站密碼重設尚未開放。</p>
+          <p>目前尚未開放自助重設密碼。需要協助時，請透過 Discord 聯絡開發團隊，請勿提供密碼或驗證碼。</p>
+          <a class="content-link" href="https://discord.com/users/198976009435873280" target="_blank" rel="noopener noreferrer">聯絡開發團隊</a>
+          <a class="register-button" data-player="forgot" hidden>查看玩家入口的密碼說明</a>
         </section>
         <section class="portal-view" data-panel="register" aria-labelledby="register-title" hidden>
           <h1 id="register-title" tabindex="-1">建立冒險帳號</h1>
-          <p class="maintenance" data-maintenance>伺服器維護中，暫停建立帳號。請留意官網公告。</p>
-          <div id="public-registration">
+          <p class="maintenance" data-registration-paused>暫停建立帳號，開放時間請留意官網公告。</p>
+          <div id="public-registration" hidden>
             <p>登入帳號限 6–12 個英文字母或數字。遊戲 ID 限 1–10 個中文字、英文字母或數字，並在遊戲中公開顯示。</p>
-            <p>請在 HTTPS 註冊頁輸入帳號和密碼。進入遊戲時，請使用登入帳號與密碼登入。</p>
+            <p>請只在 HTTPS 註冊頁填寫帳號、密碼和救援信箱。建立帳號後，仍須等候遊戲開放。</p>
             <a class="register-button" data-player="register" hidden>前往帳號註冊</a>
+            <p><a class="content-link" href="#member">已有帳號，前往會員中心</a></p>
           </div>
         </section>
       </main>

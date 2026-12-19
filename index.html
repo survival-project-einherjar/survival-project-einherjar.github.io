@@ -10,7 +10,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://103.122.190.112/register/status.json https://103.122.190.112/register/rankings.json; form-action 'none'; base-uri 'none'; object-src 'none'">
   <link rel="stylesheet" href="style.css?v=018-signin-1219-7">
   <link rel="stylesheet" href="spe-home-cinematic.css?v=018-web-1219-5">
-  <script src="portal.js?v=018-r1-public-1219-10" defer></script>
+  <script src="portal.js?v=018-r1-cash-1219-11" defer></script>
 </head>
 <body class="spe-portal">
   <aside id="spe-readonly" role="status" hidden>遊戲已開放。會員服務與商城狀態請見<a class="content-link" href="https://103.122.190.112/register/portal/#home">雲端官網</a>。　<a class="content-link" href="#download">下載 0.1.8-r1</a></aside>
@@ -313,7 +313,7 @@
         </section>
         <section class="portal-view" data-panel="shop" aria-labelledby="shop-title" hidden>
           <h1 id="shop-title" tabindex="-1">商城</h1>
-          <p class="maintenance">商城目前僅供瀏覽與試算。儲值、付款與結算暫停，請勿匯款。</p>
+          <p class="maintenance">請選擇金額，再使用遊戲帳號登入儲值頁。Gank 暫停受理，請勿自行轉帳。</p>
           <article class="portal-notice shop-cash" aria-labelledby="shop-cash-title">
             <div class="shop-payment-heading shop-paypal">
               <h2 id="shop-cash-title">CASH 儲值｜<span>PayPal</span></h2>
@@ -330,35 +330,14 @@
               </div>
               <p id="shop-cash-total" role="status">USD$1 可獲得 800 cash。</p>
             </fieldset>
-            <button class="cash-button cash-button-primary" id="shop-cash-open" type="button" disabled>暫停 PayPal 儲值</button>
-            <p class="cash-hint">方案僅供試算，暫停付款。</p>
+            <button class="cash-button cash-button-primary" id="shop-cash-open" type="button" disabled>前往 PayPal 儲值</button>
+            <p class="cash-hint">系統會帶入選好的金額。付款前請確認帳號和金額。</p>
           </article>
-          <article class="portal-notice shop-cash" aria-labelledby="shop-cash-taiwan-title">
-            <div class="cash-taiwan-heading">
-              <div class="cash-taiwan-title">
-                <div class="shop-payment-heading shop-gank">
-                  <h2 id="shop-cash-taiwan-title">CASH 儲值｜<span>Gank</span></h2>
-                  <span class="shop-payment-badge">台灣首選</span>
-                </div>
-                <span class="shop-payment-region" lang="en">Taiwan &amp; International Payment</span>
-              </div>
-              <p class="cash-payment-methods">（支援 <span class="payment-line">Line Pay</span> / <span class="payment-paypal">PayPal</span> / <span class="payment-apple">Apple Pay</span> / <span class="payment-google">Google Pay</span>）</p>
-            </div>
-            <p class="cash-hint" id="shop-cash-taiwan-plan-label">台灣及海外玩家皆可使用，台幣實際價格依 Gank 平台匯率為準。</p>
-            <fieldset class="cash-fieldset" id="shop-cash-taiwan" aria-labelledby="shop-cash-taiwan-title" aria-describedby="shop-cash-taiwan-plan-label">
-              <div class="cash-plan-grid shop-cash-plans">
-                <a class="cash-plan cash-plan-link" data-usd="1" aria-disabled="true"><span>USD$1</span><strong>800 cash</strong></a>
-                <a class="cash-plan cash-plan-link" data-usd="3" aria-disabled="true"><span>USD$3</span><strong>2,800 cash</strong></a>
-                <a class="cash-plan cash-plan-link" data-usd="6" aria-disabled="true"><span>USD$6</span><strong>6,000 cash</strong></a>
-                <a class="cash-plan cash-plan-link" data-usd="15" aria-disabled="true"><span>USD$15</span><strong>16,000 cash</strong></a>
-              </div>
-            </fieldset>
-            <p class="cash-hint">Gank 儲值暫停，請勿付款。</p>
-          </article>
+
         </section>
         <section class="portal-view" data-panel="support" aria-labelledby="support-title" hidden>
           <h1 id="support-title" tabindex="-1">贊助</h1>
-          <p class="maintenance">贊助付款與結算暫停，請勿透過舊連結或 QR Code 付款。</p>
+          <p class="maintenance">儲值請從<a class="content-link" href="#shop">商城</a>進入付款頁，勿使用舊連結或 QR Code。</p>
           <article class="portal-notice">
             <h2>聯絡開發團隊</h2>
             <p>如有既有訂單問題，請透過 Discord 聯絡開發團隊。請勿公開張貼交易資料。</p>

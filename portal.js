@@ -681,7 +681,7 @@ function configureGameStatus() {
     if (pending !== controller) return
     pending = undefined
     render(services)
-    const complete = [...rows].every(row => row.dataset.status !== "unknown")
+    const complete = [...serverRows].every(row => row.dataset.status !== "unknown")
     const delay = complete ? 30000 : 90000
     nextCheck = Date.now() + delay
     if (!document.hidden) timer = setTimeout(refresh, delay)
@@ -1470,6 +1470,16 @@ connectShopCashEstimate()
 function connectShopCashEstimate() {
   const choices = document.querySelectorAll("#shop-cash-estimate button[data-credit]")
   const summary = document.querySelector("#shop-cash-total")
+  const checkout = document.getElementById("shop-cash-open")
+  checkout.addEventListener("click", () => {
+    const selected = document.querySelector('#shop-cash-estimate button[aria-pressed="true"]')
+    const amount = selected?.dataset.usd
+    if (!["1", "3", "6", "15"].includes(amount)) return
+    const url = new URL("/register/cash/", playerOrigin)
+    url.search = new URLSearchParams({ provider: "paypal", currency: "USD", amount })
+    location.assign(url.href)
+  })
+  checkout.disabled = false
   const number = new Intl.NumberFormat("zh-TW")
   for (const choice of choices) {
     choice.addEventListener("click", () => {

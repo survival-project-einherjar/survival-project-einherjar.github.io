@@ -8,7 +8,7 @@
   <link rel="icon" href="assets/favicon.ico?v=ember02-70-20261214" type="image/x-icon">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://103.122.190.112/register/status.json https://103.122.190.112/register/rankings.json; form-action 'none'; base-uri 'none'; object-src 'none'">
-  <link rel="stylesheet" href="style.css?v=018-pages-1219-6">
+  <link rel="stylesheet" href="style.css?v=018-signin-1219-7">
   <link rel="stylesheet" href="spe-home-cinematic.css?v=018-web-1219-5">
   <script src="portal.js?v=018-pages-1219-6" defer></script>
 </head>
@@ -52,10 +52,17 @@
           <h2 id="login-title" class="launcher-band"><span id="login-title-text">帳號登入</span></h2>
           <div class="login-fields">
             <p class="login-status" data-maintenance>玩家入口維護中，暫停登入與註冊。</p>
-            <a class="register-button" data-player="member" hidden>會員登入</a>
+            <a class="login-route" data-player="member" hidden aria-label="前往安全登入頁，在新分頁輸入遊戲帳號和密碼">
+              <span class="login-status">請在安全登入頁輸入帳密。</span>
+              <span class="login-step-label">登入帳號</span>
+              <span class="login-step-field">前往輸入帳號</span>
+              <span class="login-step-label">密碼</span>
+              <span class="login-step-field">前往輸入密碼</span>
+              <span class="register-button">登入</span>
+            </a>
             <div class="login-links">
-              <a href="#register" data-view="register">建立帳號</a>
               <a href="#forgot" data-view="forgot">忘記密碼</a>
+              <a href="#register" data-view="register">建立帳號</a>
             </div>
           </div>
         </section>
@@ -160,23 +167,13 @@
               <button class="member-upgrade-toggle" type="button" disabled>SP 裝備升級</button>
             </div>
           </div>
-          <p class="maintenance" data-restricted hidden>目前僅限指定網路登入。請在新開啟的安全登入頁輸入帳號與密碼。</p>
-          <article class="portal-notice">
+          <div class="portal-notice" id="member-access">
             <h2>帳號概覽</h2>
-            <p>請用遊戲帳號登入，即可查看角色、背包、裝備與公會。</p>
-            <a class="register-button" data-player="member" hidden>登入並查看角色、背包與裝備</a>
-            <dl class="member-guide" data-web-only hidden>
-              <div><dt>角色資訊</dt><dd>查看遊戲 ID、公會與持有的彩金。</dd></div>
-              <div><dt>卡片背包</dt><dd>選取卡片，查看等級、技能與裝備位置。</dd></div>
-              <div><dt>會員裝備</dt><dd>查看會員 SP 裝備與寵物。</dd></div>
-            </dl>
+            <p id="member-access-message">請用遊戲帳號登入，即可查看角色、裝備、背包與公會。</p>
             <p data-maintenance>玩家入口維護中，暫停網站登入及會員服務。</p>
-            <div class="login-links member-help">
-              <a href="#register">建立帳號</a>
-              <a href="#forgot">忘記密碼</a>
-              <a href="#shop">查看商城方案</a>
-            </div>
-          </article>
+            <a class="content-link member-login-link" data-player="member" hidden>前往安全登入頁</a>
+            <span class="member-network" data-restricted hidden>目前僅限指定網路</span>
+          </div>
         </section>
         <section class="portal-view" data-panel="ecology" aria-labelledby="ecology-title" hidden>
           <h1 id="ecology-title" tabindex="-1">生態</h1>
@@ -333,7 +330,7 @@
               </div>
               <p id="shop-cash-total" role="status">USD$1 可獲得 800 cash。</p>
             </fieldset>
-            <button class="cash-button cash-button-primary" id="shop-cash-open" type="button" disabled>前往 PayPal 儲值</button>
+            <button class="cash-button cash-button-primary" id="shop-cash-open" type="button" disabled>暫停 PayPal 儲值</button>
             <p class="cash-hint">方案僅供試算，暫停付款。</p>
           </article>
           <article class="portal-notice shop-cash" aria-labelledby="shop-cash-taiwan-title">
@@ -356,7 +353,7 @@
                 <a class="cash-plan cash-plan-link" data-usd="15" aria-disabled="true"><span>USD$15</span><strong>16,000 cash</strong></a>
               </div>
             </fieldset>
-            <p class="cash-hint">目前暫停建立訂單與對帳。</p>
+            <p class="cash-hint">Gank 儲值暫停，請勿付款。</p>
           </article>
         </section>
         <section class="portal-view" data-panel="support" aria-labelledby="support-title" hidden>

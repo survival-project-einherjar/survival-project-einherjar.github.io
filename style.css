@@ -1332,3 +1332,52 @@ a.register-button { text-decoration: none; }
 #member-upgrade-coins {margin-top:9px;width:100%;color:#9ff4d3;font-weight:700;border-color:#6eb4a4}
 #member-upgrade-coins:hover {background:#174958}
 @media(max-width:520px){#spe-wallet{padding:0 12px 14px;font-size:.94rem}#spe-wallet button{padding:6px 10px;white-space:nowrap}#spe-wallet .sw-list .sw-row{flex-wrap:wrap}#spe-wallet .sw-who{min-width:48%}}
+
+/* 登入資料只由獨立的會員頁接收。 */
+.spe-portal .login-route {
+  display: block;
+  margin-top: 9px;
+  color: inherit;
+  text-decoration: none;
+}
+.login-route .login-status {
+  display: block;
+  margin: 0 0 9px;
+  line-height: normal;
+}
+.login-step-label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: .875rem;
+  font-weight: 700;
+}
+.login-step-field {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 12px;
+  min-height: 36px;
+  margin-bottom: 9px;
+  font-size: .8125rem;
+  color: #a6bfd5;
+  background: #061a2d;
+  border: 1px solid #3b607e;
+  border-radius: 7px;
+}
+.login-step-field::after { content: "\2197"; font-size: 1rem; }
+.spe-portal .login-route .register-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 13px 0 0;
+  min-height: 36px;
+  padding: 1px 6px;
+  font-size: 1rem;
+}
+.login-route:focus-visible { outline: 2px solid var(--spe-gold); outline-offset: 4px; }
+.login-route:focus-visible .login-step-field,
+.login-route .login-step-field:hover { border-color: var(--spe-gold); color: white; }
+.member-network { display: inline-block; margin: .5rem 0 0 .625rem; color: var(--muted); font-size: .875rem; }
+@media (max-width: 640px) {
+  .member-network { display: block; margin-left: 0; }
+}

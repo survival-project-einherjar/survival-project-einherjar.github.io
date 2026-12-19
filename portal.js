@@ -1,14 +1,24 @@
 "use strict"
 
-const portalFetch = (...args) => window.speFetch ? window.speFetch(...args) : window.fetch(...args)
-
 const views = new Map([...document.querySelectorAll("[data-panel]")].map(view => [view.dataset.panel, view]))
 const navigationLinks = document.querySelectorAll(".launcher-tabs [data-view], .portal-sidebar [data-view]")
-const pagesOrigin = "https://survival-project-einherjar.github.io"
-const portalUrl = new URL("https://spe.tailc3f34e.ts.net/register/portal/")
-const pagesHome = location.origin === pagesOrigin && ["/", "/index.html"].includes(location.pathname)
-window.speLocalPortal = location.origin.startsWith("http://127.0.0.1:") && location.pathname.startsWith("/portal/")
-const publicMemberPortal = location.origin === portalUrl.origin && location.pathname.startsWith(portalUrl.pathname)
+// 只在核准開放玩家入口後切換。Pages 不查詢後端，也不接收登入資料。
+const playerServicesOpen = false
+const playerOrigin = "https://103.122.190.112"
+
+function configurePlayerLinks() {
+  if (!playerServicesOpen) return
+  for (const notice of document.querySelectorAll("[data-maintenance]")) notice.hidden = true
+  for (const state of document.querySelectorAll("[data-server-state]")) state.textContent = "請至玩家入口查詢"
+  for (const link of document.querySelectorAll("a[data-player]")) {
+    const view = link.dataset.player
+    const path = view === "register" ? "/register/" : "/register/portal/#" + view
+    link.href = new URL(path, playerOrigin).href
+    link.target = "_blank"
+    link.rel = "noopener noreferrer"
+    link.hidden = false
+  }
+}
 
 const portalNews = {
   announcements: [
@@ -661,7 +671,8 @@ function makeNode(tag, text) {
 
 for (const list of document.querySelectorAll("[data-news-list]")) {
   const category = list.dataset.newsList
-  for (const news of portalNews[category]) {
+  const entries = portalNews[category]
+  for (const news of entries.slice(0, list.dataset.limit ?? entries.length)) {
     const row = makeNode("li")
     const link = makeNode("a")
     link.href = "#" + category + "/" + news.slug
@@ -675,7 +686,8 @@ for (const list of document.querySelectorAll("[data-news-list]")) {
 
 function homeNewsView(requested) {
   const [category, slug, extra] = requested.split("/")
-  if (!slug || extra !== undefined || !Object.hasOwn(portalNews, category)) return requested
+  if (!Object.hasOwn(portalNews, category)) return requested === "news-entry" ? "home" : requested
+  if (!slug || extra !== undefined) return category
   const news = portalNews[category].find(entry => entry.slug === slug)
   if (!news) return category
   document.querySelector("#news-entry-title").textContent = news.title
@@ -683,206 +695,18 @@ function homeNewsView(requested) {
   date.textContent = news.date
   date.dateTime = news.date
   document.querySelector("#news-entry-body").replaceChildren(...news.body.map(makeNewsBlock))
+  if (slug === "spe-0-1-6-r7") {
+    const warning = makeNode("p", "歷史公告中的連線工具已停用，請勿執行。請以最新開服公告為準。")
+    warning.className = "maintenance"
+    document.querySelector("#news-entry-body").prepend(warning)
+  }
   document.querySelector("#news-entry-back").href = "#" + category
   return "news-entry"
 }
 
-function setRankings(ranking, emptyMessage) {
-  const formatter = new Intl.NumberFormat("zh-TW")
-  for (const dest of document.querySelectorAll("[data-rankings]")) {
-    if (!ranking?.length) {
-      dest.replaceChildren(makeNode("p", emptyMessage))
-      continue
-    }
-    const table = makeNode("table")
-    const headings = table.createTHead().insertRow()
-    for (const text of ["排名", "公會", "本週積分", "會長"]) {
-      const header = makeNode("th", text)
-      header.scope = "col"
-      headings.append(header)
-    }
-    const body = table.createTBody()
-    ranking.forEach((entry, index) => {
-      const row = body.insertRow()
-      for (const text of [String(index + 1), entry.name, formatter.format(entry.points), entry.leader || "—"]) {
-        row.append(makeNode("td", text))
-      }
-    })
-    dest.replaceChildren(table)
-  }
-}
-
-const serverRows = document.querySelectorAll("#server-status [data-server]")
-const serverIcons = new Map()
-const serverMotion = matchMedia("(prefers-reduced-motion: reduce)")
-const serverCounts = new Intl.NumberFormat("zh-TW")
-let serverIconTimer
-
-function drawServerIcons(phase = 0) {
-  clearTimeout(serverIconTimer)
-  let animated = false
-  for (const row of serverRows) {
-    const canvas = row.querySelector("canvas")
-    const frames = serverIcons.get(row.dataset.status)
-    canvas.hidden = !frames?.length
-    if (canvas.hidden) continue
-    const frame = serverMotion.matches ? 0 : phase % frames.length
-    canvas.getContext("2d").drawImage(frames[frame], 0, 0)
-    animated ||= frames.length > 1
-  }
-  if (animated && !serverMotion.matches && !document.hidden) {
-    serverIconTimer = setTimeout(() => drawServerIcons(phase + 1), 240)
-  }
-}
-
-async function decodeServerGif(encoded) {
-  const data = Uint8Array.from(atob(encoded), character => character.charCodeAt(0))
-  if (typeof ImageDecoder === "function") {
-    const decoder = new ImageDecoder({ type: "image/gif", data })
-    try {
-      await decoder.tracks.ready
-      const frames = []
-      for (let frameIndex = 0; frameIndex < decoder.tracks.selectedTrack.frameCount; frameIndex++) {
-        const { image } = await decoder.decode({ frameIndex })
-        frames.push(image)
-      }
-      return frames
-    } finally {
-      decoder.close()
-    }
-  }
-  return [await createImageBitmap(new Blob([data], { type: "image/gif" }))]
-}
-
-async function showServerArt() {
-  // Embedded copies from assets/server-* keep the public portal's existing same-origin proxy policy.
-  const titleArt = `
-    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
-  `
-  const lights = {
-    online: `
-    R0lGODlhGAAYAIIAAPT/wLjvcIzbZ014oSBXSQopRwcgOQQXKyH/C05FVFNDQVBFMi4wAwEAAAAh+QQAGgAAACwAAAAAGAAYAAAIqwANCBxIsKDBgwMHKFzI
-    EGHBAQUiSpw4wKFAiAUOaNyoMWJFhBg5ijzg8WBIkQBEliR4kiOBlyoLfDTQcuPLmzE/Qhx582YAlTozuuxJIIBRjjIvCtVItKhRmB2D2iRqNMBNAVGVurT6
-    8inOrDSXHqjqlCsBpFI5VvV6Fq1WkWShug0rVqPZkSvpjjzQFmlSlhH35jQZWDDJv4TrbswLcqJjxBYZSp5psfLBgAAh+QQBFQAIACwHAAgACgAJAIL0/8DF
-    +YCM22dNeKEgV0kKKUcHIDkEFysIIgARCBwoMABBggESHkSQ0ODBhgMdMpQIEWLEhhIvZkS4MCAAIfkEARQACAAsBwAIAAoACQCC9P/A3/+gjNtnTXihIFdJ
-    CilHByA5BBcrCCIAEQgcKDAAQYIBEh5EkNDgwYYDHTKUCBFixIYSL2ZEuDAgACH5BAEeAAgALAcACAAKAAkAgvT/wPD/sIzbZ014oSBXSQopRwcgOQQXKwgi
-    ABEIHCgwAEGCARIeRJDQ4MGGAx0ylAgRYsSGEi9mRLgwIAAh+QQBFAAIACwHAAgACgAJAIL0/8Df/6CM22dNeKEgV0kKKUcHIDkEFysIIgARCBwoMABBggES
-    HkSQ0ODBhgMdMpQIEWLEhhIvZkS4MCAAIfkEARUACAAsBwAIAAoACQCC9P/AxfmAjNtnTXihIFdJCilHByA5BBcrCCIAEQgcKDAAQYIBEh5EkNDgwYYDHTKU
-    CBFixIYSL2ZEuDAgADs=
-  `,
-    offline: `
-    R0lGODlhGAAYAIIAAPCHkU14oVUqQgopRwcgOQQXKwAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQAGgAAACwAAAAAGAAYAAAIqAAJCBxIsKDBgwMDKFzI
-    EGHBAAMiSpwYwKFAiAMKaNyoMWJFhBg5iizg8WBIkQJEliR4kqOAlyoHfCTQcuPLmzE/Qhx58yYAlTozuhQAwCeAnxtlXhSq8eXRok9hdgxq02hUnCSpVnV6
-    tGdSrVWfdk35denIqE+Bmj1rlaNSmhFHFsCJtONbuExdjlyZMK5ct3dZ+v3L12BNwDNBTlwc2CHDx4ktSjYYEAAh+QQBFQAGACwJAAgACAAJAILxk5tNeKFV
-    KkIKKUcHIDkEFysAAAAAAAAIHgANCBwIQGBBgwASJjSgEGFDggshPmw4UeJAggYCAgAh+QQBFAAGACwJAAgACAAJAILzn6ZNeKFVKkIKKUcHIDkEFysAAAAA
-    AAAIHgANCBwIQGBBgwASJjSgEGFDggshPmw4UeJAggYCAgAh+QQBHgAGACwJAAgACAAJAIL4rrNNeKFVKkIKKUcHIDkEFysAAAAAAAAIHgANCBwIQGBBgwAS
-    JjSgEGFDggshPmw4UeJAggYCAgAh+QQBFAAGACwJAAgACAAJAILzn6ZNeKFVKkIKKUcHIDkEFysAAAAAAAAIHgANCBwIQGBBgwASJjSgEGFDggshPmw4UeJA
-    ggYCAgAh+QQBFQAGACwJAAgACAAJAILxk5tNeKFVKkIKKUcHIDkEFysAAAAAAAAIHgANCBwIQGBBgwASJjSgEGFDggshPmw4UeJAggYCAgA7
-  `,
-  }
-  await Promise.allSettled([
-    (async () => {
-      const title = document.querySelector(".server-status-title-art")
-      const data = Uint8Array.from(atob(titleArt), character => character.charCodeAt(0))
-      const image = await createImageBitmap(new Blob([data], { type: "image/png" }))
-      title.getContext("2d").drawImage(image, 0, 0)
-      image.close()
-      title.hidden = false
-      title.parentElement.dataset.art = ""
-    })(),
-    ...Object.entries(lights).map(async ([state, image]) => serverIcons.set(state, await decodeServerGif(image))),
-  ])
-  drawServerIcons()
-  serverMotion.addEventListener("change", () => drawServerIcons())
-  document.addEventListener("visibilitychange", () => drawServerIcons())
-}
-
-function setChannelStatus(services = {}, players = {}) {
-  let changed = false
-  for (const row of serverRows) {
-    const key = row.dataset.server
-    const online = services?.[key]
-    const status = online === true ? "online" : online === false ? "offline" : "unknown"
-    const count = players?.[key]
-    const knownCount = status === "online" && Number.isSafeInteger(count) && count >= 0
-    const state = status === "unknown" ? "狀態未知" : status === "offline" ? "離線" : knownCount ? "線上" : "線上・人數未知"
-    const label = row.querySelector("[data-server-state]")
-    const amount = row.querySelector("[data-server-count]")
-    const displayCount = knownCount ? `${serverCounts.format(count)} 人` : "—"
-    if (row.dataset.status !== status) {
-      row.dataset.status = status
-      changed = true
-    }
-    if (label.textContent !== state) label.textContent = state
-    if (amount.textContent !== displayCount) amount.textContent = displayCount
-  }
-  if (changed) drawServerIcons()
-}
-
-async function refreshDashboard() {
-  try {
-    const response = await portalFetch("./dashboard", { cache: "no-store", mode: "same-origin" }, 3000)
-    if (!response.ok) throw new Error("dashboard response")
-    const { services, players, ranking } = await response.json()
-    setChannelStatus(services, players)
-    setRankings(ranking, ranking === null ? "目前無法查詢公會排名。" : "本週尚無公會積分。")
-  } catch {
-    setChannelStatus()
-    setRankings(null, "目前無法查詢公會排名。")
-  }
-}
-
 function showView(focusHeading = false) {
-  const requested = location.hash.slice(1)
+  const hash = location.hash.slice(1)
+  const requested = hash === "register/portal/#shop" ? "shop" : hash === "login" ? "member" : hash
   const active = views.get(homeNewsView(requested)) || views.get("home")
   for (const view of views.values()) view.hidden = view !== active
   for (const link of navigationLinks) {
@@ -891,572 +715,31 @@ function showView(focusHeading = false) {
   }
   const heading = active.querySelector("h1")
   document.title = "Survival Project: Einherjar｜" + heading.textContent
-  if (focusHeading) heading.focus({ preventScroll: !matchMedia("(max-width: 640px)").matches })
-}
-
-function forwardPagesHome() {
-  if (!pagesHome || location.hash === "#download") return false
-  const target = new URL(portalUrl)
-  const requested = location.hash.slice(1)
-  const destination = requested === "register/portal/#shop" ? "shop" : requested
-  if (views.has(homeNewsView(destination))) target.hash = destination
-  location.replace(target.href)
-  return true
-}
-
-if (!forwardPagesHome()) {
-  window.addEventListener("hashchange", () => {
-    if (!forwardPagesHome()) showView(true)
-  })
-  showView()
-  showServerArt()
-  connectSupport()
-  connectShopCashEstimate()
-  if (window.speLocalPortal || publicMemberPortal) {
-    connectPlayerPortal()
-    refreshDashboard()
-    window.setInterval(refreshDashboard, 30000)
-  } else if (pagesHome) {
-    document.querySelector("#login-panel").hidden = true
-    document.querySelector("#server-status-portal").hidden = false
-    setChannelStatus()
+  if (focusHeading) {
+    heading.focus({ preventScroll: true })
+    if (heading.getBoundingClientRect().top < 0 || matchMedia("(max-width: 640px)").matches) {
+      heading.scrollIntoView({ block: "start" })
+    }
   }
 }
 
-function formatSpiritCards(raw) {
-  if (typeof raw !== "number" && (typeof raw !== "string" || !/^\d+$/.test(raw))) return "—"
-  const count = Number(raw)
-  if (!Number.isSafeInteger(count) || count < 0) return "—"
-  const tenThousands = Math.trunc(count / 10000)
-  return tenThousands ? tenThousands + "萬" + (count % 10000 || "") : String(count)
-}
-
-function connectPlayerPortal() {
-  const login = document.querySelector("#login-form")
-  const loginButton = document.querySelector("#login-submit")
-  const loginTitle = document.querySelector("#login-title")
-  const loginStatus = document.querySelector("#login-status")
-  const loginLinks = document.querySelector("#login-links")
-  const logout = document.querySelector("#logout")
-  const equipment = document.querySelector("#member-equipment")
-  const content = document.querySelector("#guild-content")
-  const feedback = element("p", "", "guild-feedback")
-  feedback.setAttribute("role", "status")
-  content.before(feedback)
-  const memberAccess = document.querySelector("#member-access")
-  const memberProfile = document.querySelector("#member-profile")
-  const signInResult = new URLSearchParams(location.search).get("signin")
-  let initialNotice = signInResult === "retry" ? "帳號或密碼有誤，請再試一次。" :
-    signInResult === "later" ? "登入服務暫時無法使用，請稍後再試。" : ""
-  let busy = false
-
-  function element(tag, text, style) {
-    const node = document.createElement(tag)
-    if (text !== undefined) node.textContent = text
-    if (style) node.className = style
-    return node
-  }
-
-  function card(title) {
-    const section = element("section", undefined, "guild-card")
-    section.append(element("h2", title))
-    return section
-  }
-
-  function button(label, action, options = {}) {
-    const btn = element("button", label, "register-button")
-    btn.type = "button"
-    if (options.danger) btn.classList.add("guild-remove")
-    btn.addEventListener("click", action)
-    return btn
-  }
-
-  function field(title, input) {
-    const label = element("label", title)
-    label.append(input)
-    return label
-  }
-
-  function number(min, max, value) {
-    const input = element("input")
-    Object.assign(input, { type: "number", min, max, value, required: true })
-    return input
-  }
-
-  function submit(form, label, handler) {
-    const btn = element("button", label, "register-button")
-    btn.type = "submit"
-    form.append(btn)
-    form.addEventListener("submit", event => {
-      event.preventDefault()
-      handler()
-    })
-  }
-
-  const guildGameTextHint = "最多 12 個半形字元或 6 個中文字，可混用。請使用遊戲支援的 Big5 字元。"
-
-  const emblemWidth = 12
-  const emblemHeight = 13
-
-  function emblemCanvas(emblem, className) {
-    const canvas = element("canvas", undefined, className)
-    canvas.width = emblemWidth
-    canvas.height = emblemHeight
-    canvas.setAttribute("role", "img")
-    canvas.setAttribute("aria-label", "公會徽章")
-    if (!emblem) return canvas
-    const context = canvas.getContext("2d")
-    const image = context.createImageData(emblemWidth, emblemHeight)
-    for (let i = 0; i < image.data.length; i += 4) {
-      const pixel = parseInt(emblem.slice(i, i + 2), 16) | (parseInt(emblem.slice(i + 2, i + 4), 16) << 8)
-      image.data[i] = (pixel >> 11) * 255 / 31
-      image.data[i + 1] = ((pixel >> 5) & 63) * 255 / 63
-      image.data[i + 2] = (pixel & 31) * 255 / 31
-      image.data[i + 3] = 255
-    }
-    context.putImageData(image, 0, 0)
-    return canvas
-  }
-
-  async function readEmblem(file) {
-    const sizeError = "請選擇不超過 256 KB、寬高各不超過 512 像素的 PNG 圖片。"
-    if (file.size < 33 || file.size > 256 * 1024) throw new Error(sizeError)
-    const header = new DataView(await file.slice(0, 24).arrayBuffer())
-    const width = header.getUint32(16)
-    const height = header.getUint32(20)
-    if (header.getUint32(0) !== 0x89504e47 || header.getUint32(4) !== 0x0d0a1a0a ||
-        header.getUint32(8) !== 13 || header.getUint32(12) !== 0x49484452 ||
-        !width || !height || width > 512 || height > 512) throw new Error(sizeError)
-    const bitmap = await createImageBitmap(file)
-    try {
-      const context = emblemCanvas().getContext("2d")
-      const scale = Math.min(emblemWidth / width, emblemHeight / height)
-      const w = Math.max(1, Math.round(width * scale))
-      const h = Math.max(1, Math.round(height * scale))
-      context.fillStyle = "#10253a"
-      context.fillRect(0, 0, emblemWidth, emblemHeight)
-      context.imageSmoothingEnabled = false
-      context.drawImage(bitmap, Math.floor((emblemWidth - w) / 2), Math.floor((emblemHeight - h) / 2), w, h)
-      const { data } = context.getImageData(0, 0, emblemWidth, emblemHeight)
-      let emblem = ""
-      for (let i = 0; i < data.length; i += 4) {
-        const pixel = ((data[i] >> 3) << 11) | ((data[i + 1] >> 2) << 5) | (data[i + 2] >> 3)
-        emblem += (pixel & 255).toString(16).padStart(2, "0") + (pixel >> 8).toString(16).padStart(2, "0")
-      }
-      return emblem
-    } finally {
-      bitmap.close()
-    }
-  }
-
-  function guildEmblemEditor(saved) {
-    const section = card("公會徽章")
-    const preview = element("div", undefined, "guild-emblem-preview")
-    if (saved) preview.append(emblemCanvas(saved))
-    const input = element("input")
-    input.type = "file"
-    input.accept = "image/png"
-    const status = element("p", "", "guild-name-status")
-    status.setAttribute("role", "status")
-    let emblem = null
-    const save = button("儲存徽章", () => {
-      if (emblem) update("guild-emblem", { emblem })
-    })
-    save.disabled = true
-    input.addEventListener("change", async () => {
-      const file = input.files[0]
-      emblem = null
-      save.disabled = true
-      status.textContent = ""
-      status.dataset.error = "false"
-      preview.replaceChildren(...(saved ? [emblemCanvas(saved)] : []))
-      if (!file) return
-      try {
-        const pixels = await readEmblem(file)
-        if (file !== input.files[0]) return
-        emblem = pixels
-        preview.replaceChildren(emblemCanvas(emblem))
-        save.disabled = false
-      } catch (error) {
-        if (file !== input.files[0]) return
-        status.dataset.error = "true"
-        status.textContent = error instanceof DOMException ? "無法讀取這張 PNG 圖片。" : error.message
-      }
-    })
-    const actions = element("div", undefined, "guild-actions")
-    actions.append(save)
-    if (saved) actions.append(button("移除徽章", () => update("guild-emblem", { emblem: null }), { danger: true }))
-    section.append(preview, field("選擇圖片", input),
-      element("p", "PNG，最多 256 KB，寬高各 512 像素。遊戲顯示 12 × 13 像素，透明區域會填上深藍底色。"),
-      status, actions)
-    return section
-  }
-
-  function guildCreation() {
-    const section = card("建立公會")
-    const form = element("form")
-    const name = element("input")
-    Object.assign(name, { type: "text", minLength: 1, maxLength: 12, required: true, autocomplete: "off" })
-    const hint = element("p", guildGameTextHint, "guild-name-status")
-    hint.id = "guild-name-hint"
-    const notice = element("p", "", "guild-name-status")
-    notice.id = "guild-name-status"
-    notice.setAttribute("role", "status")
-    name.setAttribute("aria-describedby", hint.id + " " + notice.id)
-    let pending
-    const check = button("確認名稱", async () => {
-      if (!name.reportValidity()) return
-      const value = name.value.trim()
-      if (!value) {
-        name.setCustomValidity("請輸入公會名稱。")
-        name.reportValidity()
-        return
-      }
-      pending?.abort()
-      const request = new AbortController()
-      pending = request
-      notice.textContent = "正在確認公會名稱…"
-      notice.removeAttribute("data-error")
-      try {
-        const response = await portalFetch("./api", {
-          method: "POST", mode: "same-origin", redirect: "error", cache: "no-store",
-          credentials: "same-origin", signal: request.signal,
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "check-guild-name", name: value }),
-        })
-        const result = await response.json()
-        if (pending !== request || !form.isConnected) return
-        if (!response.ok) throw new Error(result.error || "暫時無法確認公會名稱。")
-        notice.textContent = result.available ? "這個公會名稱可使用。" : "這個公會名稱已有人使用。"
-        notice.dataset.error = String(!result.available)
-        if (!result.available) name.setCustomValidity(notice.textContent)
-      } catch (error) {
-        if (request.signal.aborted || !form.isConnected) return
-        notice.dataset.error = "true"
-        notice.textContent = error instanceof TypeError || error instanceof SyntaxError
-          ? "暫時無法確認公會名稱，請稍後再試。" : error.message
-      } finally {
-        if (pending === request) pending = undefined
-      }
-    })
-    name.addEventListener("input", () => {
-      pending?.abort()
-      pending = undefined
-      name.setCustomValidity("")
-      notice.textContent = ""
-      notice.removeAttribute("data-error")
-    })
-    const line = element("div", undefined, "guild-name-line")
-    line.append(field("公會名稱", name), check)
-    form.append(line, notice)
-    submit(form, "建立公會", () => {
-      const value = name.value.trim()
-      if (value) update("create", { name: value })
-      else {
-        name.setCustomValidity("請輸入公會名稱。")
-        name.reportValidity()
-      }
-    })
-    section.append(form)
-    return section
-  }
-
-  function guildDirectory(state) {
-    const section = card("所有公會")
-    section.classList.add("guild-directory")
-    const list = element("ul", undefined, "guild-list")
-    for (const guild of state.guilds ?? []) {
-      const full = guild.full ?? Number(guild.members) >= Number(guild.capacity)
-      const approval = Boolean(Number(guild.approval_required))
-      const applied = approval && Boolean(Number(guild.applied))
-      const row = element("li", undefined, "guild-directory-row")
-      const details = element("div")
-      const name = element("h3", guild.name)
-      if (guild.emblem) name.prepend(emblemCanvas(guild.emblem, "guild-emblem-inline"))
-      const count = element("p", `${format.format(guild.members)}／${format.format(guild.capacity)} 人 · ${approval ? "審核加入" : "自動加入"}`)
-      if (full) count.append(element("span", "額滿", "guild-capacity-full"))
-      details.append(name, count)
-      row.append(details)
-      if (state.guild) {
-        if (Number(state.guild.id) === Number(guild.id)) row.append(element("span", "我的公會", "guild-own"))
-      } else {
-        const label = full ? "已額滿" : applied ? "已提交申請" : approval ? "申請加入" : "直接加入"
-        const join = button(label, () => update("join", { guild: Number(guild.id) }))
-        join.disabled = full || applied
-        row.append(join)
-      }
-      list.append(row)
-    }
-    section.append(list.childElementCount ? list : element("p", "目前尚未建立公會。"))
-    return section
-  }
-
-  const roles = { leader: "會長", deputy: "副會長", member: "會員" }
-  const format = new Intl.NumberFormat("zh-TW")
-
-  async function update(action, args = {}) {
-    if (busy) return
-    busy = true
-    loginButton.disabled = true
-    feedback.textContent = ""
-    let rendered = false
-    try {
-      const options = { mode: "same-origin", redirect: "error", cache: "no-store", credentials: "same-origin" }
-      if (action) Object.assign(options, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action, ...args }),
-      })
-      let response = await portalFetch("./api", options)
-      let state = await response.json()
-      if (!action && response.ok && state.user) {
-        render(state)
-        rendered = true
-        response = await portalFetch("./api", { ...options, method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "refresh" }) })
-        state = await response.json()
-      }
-      if (!response.ok) throw new Error(state.error || "本機玩家服務暫時無法使用。")
-      if (action === "login") login.reset()
-      render(state)
-      if (action && !["login", "logout"].includes(action)) {
-        feedback.dataset.error = "false"
-        const success = {
-          create: "公會已建立。", join: state.guild ? "已加入公會。" : "已提交加入申請，等待會長審核。",
-          rules: "公會規則已儲存。", approve: "已核准加入申請。", reject: "已拒絕加入申請。",
-          "guild-emblem": args.emblem === null ? "公會徽章已移除。" : "公會徽章已儲存。",
-        }
-        feedback.textContent = success[action] || "已更新公會資料。"
-      }
-    } catch (error) {
-      const message = error instanceof SyntaxError || error instanceof TypeError
-        ? "本機玩家服務暫時無法連線。" : error.message
-      if (!action && !rendered) {
-        login.hidden = loginLinks.hidden = false
-        loginStatus.textContent = message
-      }
-      if (action === "login") loginStatus.textContent = message
-      feedback.dataset.error = "true"
-      feedback.textContent = message
-    } finally {
-      busy = false
-      loginButton.disabled = false
-    }
-  }
-
-  function render(state) {
-    const signedIn = Boolean(state.user)
-    loginTitle.textContent = signedIn ? "會員資訊" : "帳號登入"
-    loginStatus.hidden = signedIn
-    memberAccess.hidden = signedIn
-    memberProfile.hidden = !signedIn
-    const membership = state.member
-    const officer = Boolean(Number(membership?.is_officer))
-    const titles = [officer ? membership.officer_title : "", membership?.title].filter(Boolean)
-    document.querySelector("#member-account").textContent = state.user || ""
-    document.querySelector("#member-guild").textContent = signedIn ? state.guild?.name || "尚未加入公會" : ""
-    document.querySelector("#member-rank").textContent = signedIn ? (officer ? "幹部" : roles[membership?.role]) || "—" : ""
-    document.querySelector("#member-guild-title").textContent = signedIn ? [...new Set(titles)].join("／") || "—" : ""
-    for (const element of ["water", "fire", "earth", "wind"]) {
-      document.querySelector("#member-spirit-" + element).textContent = signedIn ? formatSpiritCards(state.spirit_cards?.[element]) : ""
-    }
-    if (equipment.dataset.signedIn !== String(signedIn)) {
-      equipment.dataset.signedIn = String(signedIn)
-      document.dispatchEvent(new CustomEvent("spe-member-session", { detail: { signedIn } }))
-    }
-    login.hidden = loginLinks.hidden = signedIn
-    logout.hidden = !signedIn
-    loginStatus.textContent = state.user ? "已登入 " + state.user : initialNotice || "請用遊戲登入帳號登入。"
-    initialNotice = ""
-    content.replaceChildren()
-    if (!state.user) {
-      content.append(element("p", "登入後即可查看所有公會、建立公會或申請加入。"))
-      return
-    }
-    if (!state.guild) {
-      content.append(guildCreation(), guildDirectory(state))
-      return
-    }
-
-    const { guild, member, members, totals, history, applications, offlineTracking } = state
-    const isLeader = member.role === "leader"
-    const roleName = player => Number(player.is_officer) ? "幹部" : roles[player.role]
-    const canManageOfficers = isLeader || (member.role === "deputy" && Boolean(Number(guild.deputy_manage_officers)))
-    const emblem = (state.guilds ?? []).find(entry => Number(entry.id) === Number(guild.id))?.emblem
-    const heading = element("h2", guild.name + " · " + roleName(member))
-    if (emblem) heading.prepend(emblemCanvas(emblem, "guild-emblem-inline"))
-    content.append(heading)
-    const stats = element("div", undefined, "guild-grid guild-stats")
-    for (const [title, value] of [
-      ["公會人數", members.length + "／" + guild.capacity],
-      ["公會總貢獻", format.format(totals.total)],
-      ["個人貢獻", format.format(totals.personal)],
-    ]) {
-      const box = element("div", undefined, "guild-card")
-      box.append(element("div", title), element("strong", value))
-      stats.append(box)
-    }
-    content.append(stats)
-
-    const settings = element("div", undefined, "guild-grid")
-    const notice = card("公會公告")
-    if (isLeader) {
-      const form = element("form")
-      const input = element("textarea")
-      input.value = guild.announcement
-      input.maxLength = 500
-      form.append(field("公告內容", input))
-      submit(form, "儲存公告", () => update("announcement", { announcement: input.value }))
-      notice.append(form)
-    } else {
-      notice.append(element("p", guild.announcement || "目前沒有公會公告。", "guild-announcement"))
-    }
-    const rules = card(isLeader ? "加入與自動剔除設定" : "公會規則")
-    const offline = number(0, 365, guild.offline_days)
-    const noPoints = number(0, 365, guild.no_points_days)
-    const admission = element("select")
-    admission.append(new Option("自動加入", "0"), new Option("由會長審核", "1"))
-    admission.value = Number(guild.approval_required) ? "1" : "0"
-    const capacity = number(members.length, 1000, guild.capacity)
-    const deputyOfficers = element("input")
-    deputyOfficers.type = "checkbox"
-    deputyOfficers.checked = Boolean(Number(guild.deputy_manage_officers))
-    if (isLeader) {
-      const form = element("form")
-      form.append(field("公會人數上限", capacity), field("加入方式", admission),
-        field("未上線天數", offline), field("未獲得公會點數天數", noPoints),
-        field("允許副會長設定幹部及幹部稱號", deputyOfficers))
-      form.append(element("p", offlineTracking
-        ? "輸入 0 停用。重新讀取公會時檢查已記錄的遊戲登入。公會點數尚未接通。"
-        : "輸入 0 停用。遊戲登入與公會點數尚無紀錄，規則已儲存等待資料。"))
-      submit(form, "儲存規則", () => update("rules", {
-        capacity: capacity.valueAsNumber, approval: Number(admission.value),
-        offline: offline.valueAsNumber, noPoints: noPoints.valueAsNumber, deputyOfficers: Number(deputyOfficers.checked),
-      }))
-      rules.append(form)
-    } else {
-      const days = value => Number(value) ? value + " 天" : "停用"
-      rules.append(element("p", "公會人數上限 " + guild.capacity + " 人"),
-        element("p", Number(guild.approval_required) ? "加入須經會長審核" : "允許自動加入"),
-        element("p", "未上線 " + days(guild.offline_days) + "／未獲公會點數 " + days(guild.no_points_days)),
-        element("p", offlineTracking ? "未上線以已記錄的遊戲登入計算。" : "自動剔除規則尚待遊戲活動資料接通。"))
-    }
-    settings.append(notice, rules)
-    content.append(settings)
-
-    if (isLeader) {
-      const pending = card("加入申請")
-      const list = element("ul", undefined, "guild-list")
-      for (const applicant of applications) {
-        const row = element("li", applicant.name)
-        const actions = element("div", undefined, "guild-actions")
-        const target = { user: Number(applicant.user_id) }
-        actions.append(button("核准", () => update("approve", target)), button("拒絕", () => update("reject", target)))
-        row.append(actions)
-        list.append(row)
-      }
-      pending.append(list.childElementCount ? list : element("p", "目前沒有待審核的申請。"))
-      content.append(pending)
-    }
-
-    const roster = card("公會人員與稱號")
-    const rosterList = element("ul", undefined, "guild-list")
-    for (const player of members) {
-      const officer = Boolean(Number(player.is_officer))
-      const titles = [officer ? player.officer_title : "", player.title].filter(Boolean)
-      const row = element("li", player.name + "　" + roleName(player) + (titles.length ? " · " + titles.join("。") : "")
-        + "　貢獻 " + format.format(player.points))
-      const user = Number(player.user_id)
-      if (user === Number(member.user_id)) {
-        const form = element("form", undefined, "guild-title-form")
-        const title = element("input")
-        Object.assign(title, { type: "text", maxLength: 24, value: player.title, placeholder: "個人稱號" })
-        title.setAttribute("aria-label", "我的個人稱號")
-        form.append(title)
-        submit(form, "儲存個人稱號", () => update("title", { user, title: title.value }))
-        row.append(form)
-      }
-      if (canManageOfficers && player.role === "member") {
-        const form = element("form", undefined, "guild-title-form")
-        const title = element("input")
-        Object.assign(title, { type: "text", maxLength: 12, value: player.officer_title,
-          placeholder: "幹部稱號", title: guildGameTextHint + " 留白會在遊戲中顯示「幹部」。" })
-        title.setAttribute("aria-label", player.name + " 的幹部稱號")
-        form.append(title)
-        submit(form, officer ? "儲存幹部稱號" : "設為幹部", () =>
-          update("officer", { user, enabled: 1, officerTitle: title.value }))
-        row.append(form)
-        if (officer) row.append(button("撤銷幹部", () => update("officer", { user, enabled: 0 })))
-      }
-      if (isLeader && player.role !== "leader") {
-        const actions = element("div", undefined, "guild-actions")
-        actions.append(button(player.role === "deputy" ? "撤銷副會長" : "設為副會長", () => update("deputy", { user })),
-          button("踢除", () => {
-            if (confirm("確定要移除 " + player.name + "？")) update("kick", { user })
-          }, { danger: true }))
-        row.append(actions)
-      }
-      rosterList.append(row)
-    }
-    roster.append(rosterList)
-    const weekly = card("每週貢獻紀錄")
-    const weeks = new Map()
-    for (const entry of history) {
-      if (!weeks.has(entry.week)) weeks.set(entry.week, element("ul", undefined, "guild-list"))
-      weeks.get(entry.week).append(element("li", entry.name + "　" + format.format(entry.points)))
-    }
-    for (const [week, list] of weeks) weekly.append(element("h3", week + " 起"), list)
-    if (!history.length) weekly.append(element("p", "目前沒有遊戲公會點數紀錄。"))
-    if (isLeader) content.append(guildEmblemEditor(emblem))
-    content.append(roster, weekly, guildDirectory(state))
-  }
-
-  login.addEventListener("submit", event => {
-    event.preventDefault()
-    const data = Object.fromEntries(new FormData(login))
-    login.elements.password.value = ""
-    update("login", data)
-  })
-  logout.addEventListener("click", () => update("logout"))
-  window.addEventListener("pageshow", event => {
-    if (event.persisted) update()
-  })
-  update()
-}
+window.addEventListener("hashchange", () => showView(true))
+showView()
+configurePlayerLinks()
+connectSupport()
+connectShopCashEstimate()
 
 function connectShopCashEstimate() {
-  const overseas = document.querySelector("#shop-cash-estimate")
-  const checkout = document.querySelector("#shop-cash-open")
+  const choices = document.querySelectorAll("#shop-cash-estimate button[data-credit]")
+  const summary = document.querySelector("#shop-cash-total")
   const number = new Intl.NumberFormat("zh-TW")
-
-  function connectRegion(region, summaryId, priceLabel) {
-    if (!region) return null
-
-    const choices = [...region.querySelectorAll("button[data-credit]")]
-    const summary = document.getElementById(summaryId)
-    let active = null
-
-    function select(choice) {
-      active = choice
+  for (const choice of choices) {
+    choice.addEventListener("click", () => {
       for (const item of choices) item.setAttribute("aria-pressed", String(item === choice))
-      summary.textContent = `${priceLabel(choice.dataset)} 可獲得 ${number.format(Number(choice.dataset.credit))} Cash。`
-    }
-
-    for (const choice of choices) choice.addEventListener("click", () => select(choice))
-    if (choices.length) select(choices[0])
-    return () => active
+      const { usd, twdEstimate, credit } = choice.dataset
+      summary.textContent = `USD$${usd}（約 NT$${twdEstimate}）可獲得 ${number.format(Number(credit))} Cash。`
+    })
   }
-
-  const overseasChoice = connectRegion(overseas, "shop-cash-total",
-    ({ usd, twdEstimate }) => `USD$${usd}（約 NT$${twdEstimate}）`)
-
-  if (!checkout || !overseasChoice?.()) return
-  checkout.disabled = false
-  checkout.addEventListener("click", () => {
-    const url = new URL("/register/cash/", portalUrl)
-    url.search = new URLSearchParams({ currency: "USD", amount: overseasChoice().dataset.usd })
-    location.assign(url.href)
-  })
 }
 
 function connectSupport() {

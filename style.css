@@ -548,3 +548,37 @@ input {
 @media (max-width: 560px) {
   .portal-notice .cash-payment-methods { flex-basis: 100%; text-align: start; }
 }
+
+/* 公開官網 */
+.launcher, .portal-content, .portal-sidebar { min-width: 0; }
+.portal-content { overflow-wrap: anywhere; }
+.portal-view h1 { scroll-margin-top: 1rem; }
+.login-fields .register-button { margin: 0 0 12px; }
+a.register-button { text-decoration: none; }
+.login-status { margin-top: 0; line-height: 1.6; }
+[data-maintenance], .portal-notice [data-maintenance], .portal-view .maintenance {
+  color: #ffdf85;
+}
+.maintenance {
+  padding: 10px 14px;
+  background: #102c47;
+  border-left: 3px solid #ffdc55;
+  line-height: 1.65;
+}
+.server-list [data-status="unknown"] { --server-light: #ffdf85; }
+.download-buttons > div { display: grid; grid-column: 1 / -1; }
+.download-button > span { white-space: normal; }
+.cash-plan-link { cursor: default; }
+.launcher-tabs .mobile-register { display: none; }
+@media (max-width: 640px) {
+  .portal-content { grid-row: 1; padding: 16px; }
+  .launcher-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .launcher-tabs a { padding-inline: 2px; justify-content: center; gap: 3px; }
+  .launcher-tabs .mobile-register { display: inline-flex; }
+  .home-list a { display: grid; gap: 4px; }
+  .download-buttons { grid-template-rows: 5rem auto; }
+  .download-button { min-height: 4rem; }
+  .portal-notice { padding: 12px; }
+}
+
+.download-buttons > div:last-child { min-height: 3.5rem; }

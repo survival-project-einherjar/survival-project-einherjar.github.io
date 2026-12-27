@@ -12,7 +12,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center
 main{padding:24px;max-width:30rem}
 .orbit{margin:0 auto 24px;width:62px;height:62px;position:relative;display:grid;place-items:center}
 .orbit:before{content:"";position:absolute;inset:0;border:2px solid #81ddff30;border-top-color:#7af4fc;border-right-color:#ffe69d;border-radius:50%;animation:spin 1.5s linear infinite}
-.orbit:after{content:"";width:20px;height:20px;transform:rotate(45deg) skew(9deg,9deg);background:conic-gradient(from 45deg,#7ef6ea,#37a7ff,#a595ff,#ffe5a1,#7ef6ea);box-shadow:0 0 24px #6cefff88}
+.orbit picture,.orbit img{display:block;width:44px;height:44px}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.orbit:before{animation:none}}
 h1{margin:0;font-size:1.25rem;letter-spacing:.1em;font-weight:600}
@@ -24,7 +24,7 @@ body.off .orbit:before{animation:none;border-color:#ffda7977}
 </head>
 <body>
 <main>
-<div class="orbit" aria-hidden="true"></div>
+<div class="orbit" aria-hidden="true"><picture><source media="(prefers-reduced-motion: reduce)" srcset="/assets/favicon.ico"><img src="/assets/launcher-mark.png?v=ember02-70-20261214" width="44" height="44" alt=""></picture></div>
 <h1 role="status">正在跳轉…</h1>
 <div id="offline" hidden>
 <p>官網可能正在維修，或目前網路連線不穩。請稍後再試。</p>

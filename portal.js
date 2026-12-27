@@ -3,7 +3,7 @@
 const views = new Map([...document.querySelectorAll("[data-panel]")].map(view => [view.dataset.panel, view]))
 const navigationLinks = document.querySelectorAll(".launcher-tabs [data-view], .portal-sidebar [data-view]")
 // 僅決定官網顯示哪些入口。來源限制及交易權限由 HTTPS 後端執行。
-const playerOrigin = "https://103.122.190.112"
+const playerOrigin = "https://speinherjar.tw"
 const playerPaths = new Map([
   ["register", "/register/"],
   ["member", "/register/portal/#member"],
